@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公關品庫存與預算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1511);--ink:light-dark(#15201a,#e7eee9);--mute:light-dark(#5a6a60,#9aada0);--line:light-dark(#dde5df,#263429);--card:light-dark(#f3f6f4,#162019);--g:light-dark(#00953a,#2fc46a);--dg:#2c5234;--o:#ff671f;--bad:light-dark(#c4321a,#ff8c6c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Inter",system-ui,sans-serif;overflow-x:clip}
+.n{font-family:Inter,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}button.o{background:var(--o);border-color:var(--o);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.mute{color:var(--mute);font-size:14px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:500}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--dg);color:#fff;border-bottom:4px solid var(--o)}
+header .wrap{padding-top:26px;padding-bottom:26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+header h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 6px;font-weight:700}
+header .sub{color:#cfe3d4;margin:0;font-size:15px}
+.yr{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.yr select{width:auto;background:#ffffff14;color:#fff;border-color:#ffffff40}
+.yr select option{color:#111}
+.meter .big{font-size:clamp(30px,5vw,48px);font-weight:700;line-height:1.05}
+.meter .lab{color:#cfe3d4;font-size:14px}
+.bar{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;background:var(--o);width:0;transition:width .4s}
+.meter .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:#e6f1e9}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ffffff2a;border-top:1px solid #ffffff2a}
+.kpis div{background:var(--dg);padding:14px 20px}.kpis b{display:block;font-size:24px;line-height:1.1}.kpis span{font-size:13px;color:#cfe3d4}
+.kpis .warn b{color:#ffb38f}
+#net{display:none;background:#ffe7d9;color:#7a2a07;padding:8px 20px;font-size:14px}
+@media(max-width:760px){header .wrap{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>公關品庫存與預算</h1>
+      <p class="sub">社群組公關品請領登記・庫存自動加減・年度預算記帳</p>
+      <div class="yr"><label for="year" style="font-size:14px;color:#cfe3d4">檢視年度</label><select id="year" class="n"></select><button type="button" id="bAdm" style="background:#ffffff14;color:#fff;border-color:#ffffff40">管理者登入</button><button type="button" id="bRef" style="background:#ffffff14;color:#fff;border-color:#ffffff40" aria-label="重新整理">↻ 重新整理</button></div>
+    </div>
+    <div class="meter" id="meter"><div class="lab">年度預算</div><div class="big n">—</div></div>
+  </div>
+  <div class="kpis n" id="kpis"></div>
+</header>
+<div id="net"></div>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
+nav a[aria-current]{color:var(--ink);border-color:var(--g)}
+main{padding:24px 0 60px}
+section[data-v]{display:none}section[data-v].on{display:block}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.tools input[type=search]{flex:1 1 220px;width:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chips button{min-height:36px;border-radius:18px;font-size:14px;padding:0 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);text-align:start;padding:0;min-height:0;cursor:pointer}
+.card:disabled{cursor:not-allowed;opacity:.55}
+.ph{aspect-ratio:4/3;background:var(--dg);display:grid;place-items:center;color:#fff;font-size:42px;font-weight:700;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.card .b{padding:12px 14px 14px;display:grid;gap:4px}
+.card .nm{font-weight:700;line-height:1.3}
+.card .ft{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:13px;background:light-dark(#e3f3e8,#1d3424);color:var(--g);font-weight:500}
+.tag.low{background:light-dark(#fde6dc,#3a1e14);color:var(--bad)}.tag.zero{background:var(--bad);color:#fff}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+.feed li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed{list-style:none;padding:0;margin:8px 0 0}
+</style>
+<nav><div class="wrap">
+  <a href="#pick">請領登記</a><a href="#stock">庫存管理</a><a href="#ledger">收支紀錄</a><a href="#budget">預算設定</a>
+</div></nav>
+
+<main class="wrap">
+<section data-v="pick">
+  <h2>點選公關品登記請領</h2>
+  <p class="mute">登記後庫存會即時扣除，金額計入年度預算。</p>
+  <div class="tools"><input type="search" id="q" placeholder="搜尋品名或料號…" aria-label="搜尋品名"></div>
+  <div class="chips" id="cats"></div>
+  <div class="grid" id="grid"></div>
+  <div class="two">
+    <div><h3 style="margin:0">最近請領</h3><ul class="feed" id="feed"></ul></div>
+    <div><h3 style="margin:0">需要補貨</h3><ul class="feed" id="lowlist"></ul></div>
+  </div>
+</section>
+
+<section data-v="stock">
+  <h2>庫存管理</h2>
+  <p class="mute" id="stocknote">新品上架、進貨補貨、盤點調整都在這裡。</p>
+  <div class="tools" id="stocktools">
+    <button class="pri" id="bNew">＋ 新增品項</button>
+    <button id="bCntAll" class="o">一次盤點全部</button>
+    <button id="bImp">批次上傳 Excel／CSV</button>
+    <button id="bTpl">下載上傳範本</button>
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;width:auto"><input type="checkbox" id="arch" style="width:20px;min-height:20px"> 顯示已下架</label>
+  </div>
+  <div class="scroll"><table class="stack" id="stab"><thead><tr><th>品名</th><th>分類</th><th>上架月份</th><th>單價</th><th>庫存</th><th>庫存價值</th><th></th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 24px}
+.sum div{border-top:3px solid var(--line);padding-top:8px}.sum div.hot{border-color:var(--o)}
+.sum b{display:block;font-size:26px;line-height:1.15}.sum span{font-size:13px;color:var(--mute)}
+.mrows{display:grid;gap:6px;margin-top:10px}
+.mr{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.mr .t{display:grid;gap:3px}.mr .t i{display:block;height:9px;border-radius:5px;min-width:2px}
+.mr .t i.o{background:var(--o)}.mr .t i.g{background:var(--g);opacity:.55}
+.mr .v{text-align:end}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.tt{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff}
+.tt.out{background:var(--o)}.tt.in{background:var(--g)}.tt.adj{background:var(--mute)}
+.x{min-height:36px;padding:0 10px;font-size:13px}
+@media(max-width:600px){.sum{grid-template-columns:1fr}}
+</style>
+<section data-v="ledger">
+  <h2>收支紀錄</h2>
+  <p class="mute">所有請領、進貨與盤點調整，依年度篩選。</p>
+  <div class="tools">
+    <select id="fm" aria-label="月份" style="width:auto"></select>
+    <select id="ft" aria-label="類型" style="width:auto"><option value="">全部類型</option><option value="out">請領</option><option value="in">進貨</option><option value="adj">盤點調整</option></select>
+    <input type="search" id="fp" placeholder="人員或品名" aria-label="人員或品名" style="flex:1 1 180px;width:auto">
+    <button id="bExp">匯出 Excel</button>
+  </div>
+  <div class="sum n" id="lsum"></div>
+  <div class="two" style="margin-top:0">
+    <div><h3 style="margin:0">每月金額</h3><div class="legend"><span><i style="background:var(--o)"></i>請領</span><span><i style="background:var(--g);opacity:.55"></i>進貨</span></div><div class="mrows n" id="months"></div></div>
+    <div><h3 style="margin:0">同仁請領金額</h3><div class="mrows n" id="people"></div></div>
+  </div>
+  <div class="scroll" style="margin-top:28px"><table class="stack" id="ltab"><thead><tr><th>日期</th><th>類型</th><th>品名</th><th>數量</th><th>單價</th><th>金額</th><th>人員</th><th>用途／備註</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="mute" id="lmore"></p>
+</section>
+
+<section data-v="budget">
+  <h2>預算設定</h2>
+  <p class="mute" id="bnote">輸入年度編列預算，並選擇哪一種紀錄要扣預算。</p>
+  <form id="bform" style="display:grid;gap:14px;max-width:520px;margin-top:16px">
+    <label>年度<input name="year" type="number" min="2020" max="2100" required class="n"></label>
+    <label>年度預算（NT$）<input name="amount" type="number" min="0" step="1" required class="n"></label>
+    <fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 14px"><legend class="mute">預算扣款時機</legend>
+      <label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="radio" name="basis" value="out" checked style="width:20px;min-height:20px"> 同仁請領時扣預算（以單價 × 數量計）</label>
+      <label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="radio" name="basis" value="in" style="width:20px;min-height:20px"> 進貨／新品上架時扣預算</label>
+    </fieldset>
+    <label>備註<input name="note" placeholder="例：含 ITF 旅展與小小空服營公關品"></label>
+    <div><button class="pri" type="submit">儲存預算</button></div>
+  </form>
+  <div class="scroll" style="margin-top:28px;max-width:720px"><table id="btab"><thead><tr><th>年度</th><th>預算</th><th>已使用</th><th>剩餘</th><th>扣款時機</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0009}
+dialog.wide{width:min(760px,96vw)}
+#dform{display:grid;gap:14px;padding:22px}
+#dform h3{margin:0;font-size:20px}
+#dform label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#dform .r2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.dh{display:flex;gap:14px;align-items:center}.dh .ph{width:84px;aspect-ratio:1;border-radius:10px;font-size:30px;flex:none}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:var(--bad);font-size:14px;margin:0;min-height:1em}
+.tot{margin:0;font-size:15px}.tot b{font-size:22px;color:var(--o)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--dg);color:#fff;padding:12px 20px;border-radius:12px;transition:.25s;z-index:20;max-width:92vw;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+<dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ===== 設定：把 GAS 部署後的網址貼在這裡 ===== */
+const API = 'https://script.google.com/macros/s/AKfycbyK0nDYiDMzhkbtWoj5a6zMEBXfjO2YVodnD-3p9p_fqRfaV_cmIsY_ObHIiYOKilbfwA/exec';
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'NT$ '+Math.round(+n||0).toLocaleString('zh-TW');
+const num=n=>(+n||0).toLocaleString('zh-TW');
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const thisMonth=()=>today().slice(0,7);
+const TYPE={out:'請領',in:'進貨',adj:'盤點'};
+const S={canEdit:false,items:new Map(),txns:[],budgets:new Map(),stock:new Map(),year:String(new Date().getFullYear()),cat:'',loaded:false,busy:false};
+let ls={};try{ls=JSON.parse(localStorage.getItem('prg-inv')||'{}')}catch(e){}
+const saveLS=()=>{try{localStorage.setItem('prg-inv',JSON.stringify(ls))}catch(e){}};
+S.canEdit=!!ls.key;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2800)}
+const net=m=>{const n=$('#net');n.textContent=m||'';n.style.display=m?'block':'none'};
+const errMsg=e=>typeof e==='string'?e:(e&&e.message)||'操作失敗，請稍後再試';
+const imgTag=(it,cls='ph')=>`<div class="${cls}">${it.img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(it.img)}&sz=w600">`:esc((it.name||'?').trim().charAt(0))}</div>`;
+const lowAt=it=>Number.isFinite(+it.lowAt)&&it.lowAt!==''?+it.lowAt:3;
+const active=()=>[...S.items.entries()].filter(([,it])=>!it.archived);
+
+/* ---------- 後台連線 ---------- */
+const ready=()=>/^https:\/\/script\.google(usercontent)?\.com\//.test(API);
+function apply(d){if(!d)return;S.items=new Map((d.items||[]).map(i=>[i.id,i]));S.txns=d.txns||[];S.budgets=new Map((d.budgets||[]).map(b=>[String(b.year),b]));S.loaded=true;renderAll()}
+async function load(quiet){
+  if(!ready()){net('尚未設定後台網址：請把 GAS 部署網址貼到程式碼最上方的 API。');S.loaded=true;renderAll();return}
+  if(S.busy)return;
+  try{const r=await fetch(API+'?t='+Date.now());const j=await r.json();if(!j.ok)throw j.error;apply(j.data);net('')}
+  catch(e){if(!quiet||!S.loaded)net('資料讀取失敗，請確認網路後按「重新整理」。'+(typeof e==='string'?'（'+e+'）':''))}
+}
+async function post(action,payload={}){
+  if(!ready())throw '尚未設定後台網址';
+  S.busy=true;
+  try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,key:ls.key||'',person:ls.person||'',...payload})});
+    const j=await r.json();
+    if(!j.ok){if(/管理密碼錯誤/.test(j.error||'')&&action!=='check'){ls.key='';S.canEdit=false;saveLS();renderAll()}throw j.error||'操作失敗'}
+    apply(j.data);return j.msg;
+  }finally{S.busy=false}
+}
+
+function calc(){S.stock=new Map();for(const t of S.txns){const d=t.type==='out'?-(+t.qty||0):(+t.qty||0);S.stock.set(t.itemId,(S.stock.get(t.itemId)||0)+d)}}
+const yearTx=y=>S.txns.filter(t=>String(t.date||'').startsWith(y));
+function usage(y){const b=S.budgets.get(y);const basis=(b&&b.basis)||'out';const used=yearTx(y).filter(t=>t.type===basis).reduce((s,t)=>s+(+t.amount||0),0);return{b,basis,used,amt:b?+b.amount||0:0}}
+
+/* ---------- header ---------- */
+function renderHead(){
+  $('#bAdm').textContent=S.canEdit?'管理者登出':'管理者登入';
+  const ys=new Set([S.year,String(new Date().getFullYear()),String(new Date().getFullYear()+1)]);
+  S.budgets.forEach((v,k)=>ys.add(k));S.txns.forEach(t=>t.date&&ys.add(t.date.slice(0,4)));
+  $('#year').innerHTML=[...ys].sort().reverse().map(y=>`<option value="${esc(y)}"${y===S.year?' selected':''}>${esc(y)} 年</option>`).join('');
+  const u=usage(S.year);const m=$('#meter');
+  if(!u.b){m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算</div><div class="big n">尚未設定</div><div class="row"><span>已${u.basis==='out'?'請領':'進貨'}金額 ${money(u.used)}</span><a href="#budget" style="color:#fff">前往設定 →</a></div>`}
+  else{const left=u.amt-u.used;const pct=u.amt?Math.min(100,u.used/u.amt*100):100;
+    m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:#ffb38f':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
+  const act=active();let pcs=0,val=0,low=0;
+  for(const[id,it]of act){const s=S.stock.get(id)||0;pcs+=s;val+=s*(+it.price||0);if(s<=lowAt(it))low++}
+  $('#kpis').innerHTML=`<div><b>${num(act.length)}</b><span>上架品項</span></div><div><b>${num(pcs)}</b><span>庫存總件數</span></div><div><b>${money(val)}</b><span>庫存價值</span></div><div class="${low?'warn':''}"><b>${num(low)}</b><span>低庫存／缺貨品項</span></div>`;
+}
+
+/* ---------- 請領 ---------- */
+const sortTx=(a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0);
+function renderPick(){
+  const act=active();const cats=[...new Set(act.map(([,i])=>i.cat).filter(Boolean))].sort();
+  if(S.cat&&!cats.includes(S.cat))S.cat='';
+  $('#cats').innerHTML=cats.length?['',...cats].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===S.cat}">${c?esc(c):'全部'}</button>`).join(''):'';
+  const q=$('#q').value.trim().toLowerCase();
+  const list=act.filter(([,i])=>(!S.cat||i.cat===S.cat)&&(!q||String(i.name).toLowerCase().includes(q)||String(i.code||'').includes(q))).sort((a,b)=>String(b[1].month||'').localeCompare(String(a[1].month||''))||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
+  const g=$('#grid');
+  if(!S.loaded)g.innerHTML='<div class="empty" style="grid-column:1/-1">載入中…</div>';
+  else if(!act.length)g.innerHTML=`<div class="empty" style="grid-column:1/-1">還沒有公關品。${S.canEdit?'到「庫存管理」新增品項或批次上傳。':'請管理者先到「庫存管理」上架品項。'}</div>`;
+  else if(!list.length)g.innerHTML='<div class="empty" style="grid-column:1/-1">找不到符合的品項。</div>';
+  else g.innerHTML=list.map(([id,it])=>{const s=S.stock.get(id)||0;const cl=s<=0?'zero':s<=lowAt(it)?'low':'';
+    return `<button type="button" class="card" data-pick="${esc(id)}"${s<=0?' disabled':''}>${imgTag(it)}<div class="b"><span class="nm">${esc(it.name)}</span><span class="mute">${esc(it.cat||'未分類')}${it.month?'・'+esc(it.month)+' 上架':''}</span><div class="ft n"><span>${money(it.price)}</span><span class="tag ${cl}">${s<=0?'缺貨':'庫存 '+num(s)}</span></div></div></button>`}).join('');
+  const feed=S.txns.filter(t=>t.type==='out').sort(sortTx).slice(0,8);
+  $('#feed').innerHTML=feed.length?feed.map(t=>`<li><span><b>${esc(t.person||'—')}</b> 領 ${esc(t.itemName)} × ${num(t.qty)}<br><span class="mute">${esc(t.date)}${t.purpose?'・'+esc(t.purpose):''}</span></span><span class="n">${money(t.amount)}</span></li>`).join(''):'<li class="mute">尚無請領紀錄</li>';
+  const lows=act.filter(([id,it])=>(S.stock.get(id)||0)<=lowAt(it)).sort((a,b)=>(S.stock.get(a[0])||0)-(S.stock.get(b[0])||0));
+  $('#lowlist').innerHTML=lows.length?lows.map(([id,it])=>{const s=S.stock.get(id)||0;return `<li><span>${esc(it.name)}<br><span class="mute">警示門檻 ${num(lowAt(it))}</span></span><span class="tag ${s<=0?'zero':'low'}">${s<=0?'缺貨':'剩 '+num(s)}</span></li>`}).join(''):'<li class="mute">目前庫存都充足</li>';
+}
+
+/* ---------- 庫存 ---------- */
+function renderStock(){
+  $('#stocktools').style.display=S.canEdit?'flex':'none';
+  $('#stocknote').textContent=S.canEdit?'新品上架、進貨補貨、盤點調整都在這裡。':'目前為檢視模式：新增品項、補貨與盤點請先按上方「管理者登入」。';
+  const showA=$('#arch').checked;
+  const rows=[...S.items.entries()].filter(([,i])=>showA||!i.archived).sort((a,b)=>String(b[1].month||'').localeCompare(String(a[1].month||''))||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
+  $('#stab tbody').innerHTML=rows.length?rows.map(([id,it])=>{const s=S.stock.get(id)||0;const cl=s<=0?'zero':s<=lowAt(it)?'low':'';
+    return `<tr><td><span style="display:flex;gap:10px;align-items:center">${imgTag(it,'ph" style="width:44px;height:44px;aspect-ratio:auto;border-radius:8px;font-size:18px;flex:none')}<span><b>${esc(it.name)}</b>${it.code?` <span class="mute n">${esc(it.code)}</span>`:''}${it.archived?' <span class="mute">（已下架）</span>':''}${it.note?`<br><span class="mute">${esc(it.note)}</span>`:''}</span></span></td><td>${esc(it.cat||'—')}</td><td class="n">${esc(it.month||'—')}</td><td class="n">${money(it.price)}</td><td><span class="tag ${cl} n">${num(s)}</span></td><td class="n">${money(s*(+it.price||0))}</td><td>${S.canEdit?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="x" data-in="${esc(id)}">進貨</button><button class="x" data-cnt="${esc(id)}">盤點</button><button class="x" data-ed="${esc(id)}">編輯</button></span>`:''}</td></tr>`}).join(''):`<tr><td colspan="7" class="mute">${S.loaded?'尚無品項':'載入中…'}</td></tr>`;
+}
+
+/* ---------- 紀錄 ---------- */
+function ledgerRows(){const m=$('#fm').value,t=$('#ft').value,p=$('#fp').value.trim().toLowerCase();
+  return yearTx(S.year).filter(x=>(!m||x.date.slice(5,7)===m)&&(!t||x.type===t)&&(!p||String(x.person||'').toLowerCase().includes(p)||String(x.itemName||'').toLowerCase().includes(p))).sort(sortTx)}
+function renderLedger(){
+  const fm=$('#fm'),cur=fm.value;fm.innerHTML='<option value="">全年</option>'+Array.from({length:12},(_,i)=>`<option value="${pad(i+1)}"${pad(i+1)===cur?' selected':''}>${i+1} 月</option>`).join('');
+  const rows=ledgerRows();const out=rows.filter(r=>r.type==='out'),inn=rows.filter(r=>r.type==='in');
+  const sa=a=>a.reduce((s,r)=>s+(+r.amount||0),0);
+  $('#lsum').innerHTML=`<div class="hot"><b>${money(sa(out))}</b><span>請領金額・${num(out.reduce((s,r)=>s+(+r.qty||0),0))} 件</span></div><div><b>${money(sa(inn))}</b><span>進貨金額・${num(inn.reduce((s,r)=>s+(+r.qty||0),0))} 件</span></div><div><b>${num(rows.length)}</b><span>筆紀錄</span></div>`;
+  const yt=yearTx(S.year);const mo=Array.from({length:12},(_,i)=>{const k=pad(i+1);const r=yt.filter(t=>t.date.slice(5,7)===k);return{k,o:sa(r.filter(t=>t.type==='out')),n:sa(r.filter(t=>t.type==='in'))}});
+  const mx=Math.max(1,...mo.map(x=>Math.max(x.o,x.n)));
+  $('#months').innerHTML=mo.map(x=>`<div class="mr"><span>${+x.k} 月</span><span class="t"><i class="o" style="width:${x.o/mx*100}%"></i><i class="g" style="width:${x.n/mx*100}%"></i></span><span class="v">${x.o?money(x.o):'—'}</span></div>`).join('');
+  const pp=new Map();for(const t of yt)if(t.type==='out'){const k=t.person||'—';pp.set(k,(pp.get(k)||0)+(+t.amount||0))}
+  const pl=[...pp].sort((a,b)=>b[1]-a[1]);const pm=Math.max(1,...pl.map(x=>x[1]));
+  $('#people').innerHTML=pl.length?pl.map(([k,v])=>`<div class="mr" style="grid-template-columns:5em minmax(0,1fr) 7.5em"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span class="t"><i class="o" style="width:${v/pm*100}%"></i></span><span class="v">${money(v)}</span></div>`).join(''):'<p class="mute">本年度尚無請領</p>';
+  const show=rows.slice(0,400);
+  $('#ltab tbody').innerHTML=show.length?show.map(t=>`<tr><td class="n">${esc(t.date)}</td><td><span class="tt ${esc(t.type)}">${TYPE[t.type]||esc(t.type)}</span></td><td>${esc(t.itemName)}</td><td class="n">${t.type==='out'?'−':t.qty>0?'+':''}${num(Math.abs(t.qty))}</td><td class="n">${t.type==='adj'?'—':money(t.price)}</td><td class="n">${t.type==='adj'?'—':money(t.amount)}</td><td>${esc(t.person||'—')}</td><td>${esc(t.purpose||'')}</td><td>${S.canEdit?`<button class="x" data-del="${esc(t.id)}" aria-label="刪除這筆紀錄">刪除</button>`:''}</td></tr>`).join(''):`<tr><td colspan="9" class="mute">${S.loaded?'沒有符合的紀錄':'載入中…'}</td></tr>`;
+  $('#lmore').textContent=rows.length>400?`僅顯示最新 400 筆（共 ${rows.length} 筆），完整資料請匯出 Excel 或直接看 Google 試算表。`:'';
+}
+
+/* ---------- 預算 ---------- */
+function renderBudget(){
+  const f=$('#bform');[...f.elements].forEach(e=>e.disabled=!S.canEdit);
+  $('#bnote').textContent=S.canEdit?'輸入年度編列預算，並選擇哪一種紀錄要扣預算。':'預算由管理者設定（請先「管理者登入」），你可以檢視各年度使用狀況。';
+  if(document.activeElement?.form!==f){const b=S.budgets.get(S.year);f.year.value=S.year;f.amount.value=b?b.amount:'';f.note.value=b?.note||'';f.querySelector(`[value=${b?.basis==='in'?'in':'out'}]`).checked=true}
+  const ys=[...S.budgets.keys()].sort().reverse();
+  $('#btab tbody').innerHTML=ys.length?ys.map(y=>{const u=usage(y);return `<tr><td class="n">${esc(y)}</td><td class="n">${money(u.amt)}</td><td class="n">${money(u.used)}</td><td class="n" style="${u.amt-u.used<0?'color:var(--bad)':''}">${money(u.amt-u.used)}</td><td>${u.basis==='in'?'進貨時':'請領時'}</td></tr>`}).join(''):`<tr><td colspan="5" class="mute">${S.loaded?'尚未設定任何年度預算':'載入中…'}</td></tr>`;
+}
+function renderAll(){calc();renderHead();renderPick();renderStock();renderLedger();renderBudget()}
+
+/* ---------- 對話框 ---------- */
+let onSub=null;
+function openDlg(title,html,fn,okText='確認',okCls='pri'){
+  const f=$('#dform');f.innerHTML=`<h3>${esc(title)}</h3>${html}<p class="err" id="derr"></p><div class="acts"><button type="button" id="dx">取消</button><button type="submit" class="${okCls}" id="dok">${esc(okText)}</button></div>`;
+  $('#dlg').classList.remove('wide');onSub=fn;$('#dx').onclick=()=>$('#dlg').close();$('#dlg').showModal();
+}
+$('#dform').addEventListener('submit',async e=>{e.preventDefault();if(!onSub)return;const ok=$('#dok');const label=ok.textContent;ok.disabled=true;ok.textContent='處理中…';$('#derr').textContent='';
+  try{const r=await onSub(new FormData(e.target));if(r!==false)$('#dlg').close()}catch(err){$('#derr').textContent=errMsg(err)}finally{ok.disabled=false;ok.textContent=label}});
+
+function openLogin(){
+  if(S.canEdit){ls.key='';S.canEdit=false;saveLS();renderAll();toast('已登出管理者');return}
+  openDlg('管理者登入',`<p class="mute" style="margin:0">登入後可新增品項、進貨、盤點、設定預算與刪除紀錄。同仁登記請領不需要登入。</p><label>管理密碼<input name="key" type="password" required autocomplete="current-password"></label>`,async f=>{
+    const key=String(f.get('key'));const old=ls.key;ls.key=key;
+    try{await post('check')}catch(e){ls.key=old||'';throw e}
+    S.canEdit=true;saveLS();renderAll();toast('已登入管理者')},'登入');
+}
+
+function openPick(id){
+  const it=S.items.get(id);if(!it)return;const st=S.stock.get(id)||0;
+  openDlg('登記請領',`<div class="dh">${imgTag(it)}<div><b>${esc(it.name)}</b><div class="mute n">單價 ${money(it.price)}・庫存 <b>${num(st)}</b></div></div></div>
+  <label>領用人（請填姓名）<input name="person" required value="${esc(ls.person||'')}" autocomplete="name"></label>
+  <div class="r2"><label>數量<input name="qty" type="number" min="1" max="${st}" value="1" required class="n"></label><label>日期<input name="date" type="date" value="${today()}" required></label></div>
+  <label>用途／活動<input name="purpose" placeholder="例：KOL 合作寄送、媒體餐敘"></label>
+  <p class="tot">小計 <b class="n" id="dtot">${money(it.price)}</b></p>`,async f=>{
+    const qty=Math.floor(+f.get('qty'));if(!(qty>0))throw '數量需大於 0';
+    const person=String(f.get('person')).trim();if(!person)throw '請填寫領用人';
+    ls.person=person;saveLS();
+    await post('out',{itemId:id,qty,person,purpose:String(f.get('purpose')).trim(),date:f.get('date')});
+    toast(`已登記：${person} 請領 ${it.name} × ${qty}`);
+  },'確認請領','o');
+  $('#dform [name=qty]').oninput=e=>{$('#dtot').textContent=money((+e.target.value||0)*(+it.price||0))};
+}
+
+function itemForm(it={},isNew){return `
+  <div class="r2"><label>品名<input name="name" required value="${esc(it.name||'')}"></label><label>料號<input name="code" value="${esc(it.code||'')}" class="n" placeholder="例：5401859"></label></div>
+  <div class="r2"><label>分類<input name="cat" list="catlist" value="${esc(it.cat||'')}" placeholder="例：文具、玩偶"></label><label>上架月份<input name="month" type="month" value="${esc(it.month||thisMonth())}"></label></div>
+  <datalist id="catlist">${[...new Set([...S.items.values()].map(i=>i.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <div class="r2"><label>單價（NT$）<input name="price" type="number" min="0" step="any" required value="${esc(it.price??'')}" class="n"></label>${isNew?'<label>初始數量<input name="qty" type="number" min="0" step="1" value="0" class="n"></label>':`<label>低庫存警示<input name="lowAt" type="number" min="0" value="${esc(lowAt(it))}" class="n"></label>`}</div>
+  ${isNew?'<label>低庫存警示（剩幾件時提醒）<input name="lowAt" type="number" min="0" value="3" class="n"></label>':''}
+  <label>備註<input name="note" value="${esc(it.note||'')}" placeholder="例：2027 農曆新年限定"></label>
+  <label>照片${it.img?'（重新選擇即可替換）':'（選填）'}<input name="photo" type="file" accept="image/*"></label>
+  ${isNew?'':`<label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" name="archived" ${it.archived?'checked':''} style="width:20px;min-height:20px"> 下架（不再出現在請領清單，紀錄保留）</label>`}`}
+
+async function photoData(file){
+  if(!file||!file.size)return null;
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej('照片無法讀取，請換一張 JPG 或 PNG');i.src=url});
+    const k=Math.min(1,800/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return{name:(file.name||'photo').replace(/\.\w+$/,'')+'.jpg',type:'image/jpeg',data:c.toDataURL('image/jpeg',.82).split(',')[1]};
+  }finally{URL.revokeObjectURL(url)}
+}
+function readItem(f){return{name:String(f.get('name')).trim(),code:String(f.get('code')||'').trim(),cat:String(f.get('cat')||'').trim(),month:String(f.get('month')||''),price:+f.get('price'),lowAt:Math.max(0,Math.floor(+f.get('lowAt')||0)),note:String(f.get('note')||'').trim(),archived:f.get('archived')==='on'}}
+function openNew(){openDlg('新增公關品',itemForm({},true),async f=>{
+  const d=readItem(f);if(!d.name)throw '請填寫品名';
+  await post('addItem',{item:d,qty:Math.max(0,Math.floor(+f.get('qty')||0)),photo:await photoData(f.get('photo'))});toast(`已上架：${d.name}`)},'上架')}
+function openEdit(id){const it=S.items.get(id);openDlg('編輯品項',itemForm(it,false),async f=>{
+  const d=readItem(f);if(!d.name)throw '請填寫品名';
+  await post('editItem',{id,item:d,photo:await photoData(f.get('photo'))});toast('已更新')},'儲存')}
+function openIn(id){const it=S.items.get(id);openDlg('進貨補貨：'+it.name,`
+  <div class="r2"><label>進貨數量<input name="qty" type="number" min="1" step="1" required class="n"></label><label>單價（NT$）<input name="price" type="number" min="0" step="any" value="${esc(it.price)}" class="n"></label></div>
+  <div class="r2"><label>日期<input name="date" type="date" value="${today()}" required></label><label>經手人<input name="person" value="${esc(ls.person||'')}"></label></div>
+  <label>備註<input name="note" placeholder="例：12 月新到貨、廠商名稱"></label>`,async f=>{
+  const qty=Math.floor(+f.get('qty'));if(!(qty>0))throw '數量需大於 0';
+  await post('in',{itemId:id,qty,price:f.get('price'),date:f.get('date'),person:String(f.get('person')).trim(),note:String(f.get('note')).trim()});toast(`已入庫 ${it.name} × ${qty}`)},'入庫')}
+function openCount(id){const it=S.items.get(id);const cur=S.stock.get(id)||0;openDlg('盤點：'+it.name,`
+  <p style="margin:0">系統庫存 <b class="n">${num(cur)}</b> 件。輸入實際點到的數量，系統會記一筆盤點調整。</p>
+  <label>實際數量<input name="real" type="number" min="0" step="1" required value="${cur}" class="n"></label>
+  <label>說明<input name="note" placeholder="例：年終盤點、樣品耗損"></label>`,async f=>{
+  const msg=await post('adj',{itemId:id,real:Math.floor(+f.get('real')),note:String(f.get('note')).trim()});toast(msg||'已記錄盤點')},'記錄盤點')}
+function openDel(id){const t=S.txns.find(x=>x.id===id);if(!t)return;openDlg('刪除這筆紀錄？',`<p style="margin:0">${esc(t.date)}・${TYPE[t.type]}・${esc(t.itemName)} × ${num(Math.abs(t.qty))}${t.person?'・'+esc(t.person):''}</p><p class="mute" style="margin:0">刪除後庫存與預算會一併還原，無法復原。</p>`,async()=>{await post('delTxn',{id});toast('已刪除')},'刪除','o')}
+
+function openCountAll(){
+  const all=[...S.items.entries()].sort((a,b)=>String(a[1].cat||'').localeCompare(String(b[1].cat||''),'zh-Hant')||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
+  const row=([id,it])=>{const s=S.stock.get(id)||0;return `<tr><td>${esc(it.name)}${it.code?`<br><span class="mute n">${esc(it.code)}</span>`:''}</td><td class="n" style="text-align:end;color:var(--mute)">${num(s)}</td><td style="width:7.5em"><input type="number" min="0" step="1" inputmode="numeric" class="n" data-cid="${esc(id)}" data-old="${s}" value="${s}" aria-label="${esc(it.name)} 實際數量"></td></tr>`};
+  const grp=list=>{const m=new Map();list.forEach(e=>{const k=e[1].cat||'未分類';if(!m.has(k))m.set(k,[]);m.get(k).push(e)});return [...m].map(([k,v])=>`<tr><th colspan="3" style="padding-top:16px;color:var(--ink)">${esc(k)}</th></tr>${v.map(row).join('')}`).join('')};
+  const act=all.filter(e=>!e[1].archived),arc=all.filter(e=>e[1].archived);
+  if(!all.length){toast('還沒有品項，請先新增或批次上傳');return}
+  openDlg('一次盤點全部',`<p style="margin:0;font-size:15px">在「實際數量」填現在手上有幾件，只有改過的品項會記一筆盤點調整。</p>
+  <div style="max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 10px"><table><thead><tr><th>品項</th><th style="text-align:end">系統庫存</th><th>實際數量</th></tr></thead><tbody>${grp(act)}
+  ${arc.length?`<tr><th colspan="3" style="padding-top:18px;color:var(--ink)">已下架品項<br><span class="mute" style="font-weight:400">填大於 0 會自動重新上架</span></th></tr>${arc.map(row).join('')}`:''}</tbody></table></div>
+  <label>盤點說明<input name="note" placeholder="例：2026 年終盤點、首次建檔"></label>
+  <p class="mute" style="margin:0" id="cntsum">尚未修改</p>`,async f=>{
+    const rows=[...document.querySelectorAll('[data-cid]')].filter(i=>i.value!==''&&+i.value!==+i.dataset.old).map(i=>({itemId:i.dataset.cid,real:Math.max(0,Math.floor(+i.value))}));
+    if(!rows.length){toast('沒有修改任何數量');return}
+    const msg=await post('adjBatch',{rows,note:String(f.get('note')).trim()});toast(msg||'盤點完成')},'儲存盤點');
+  $('#dlg').classList.add('wide');
+  $('#dform').addEventListener('input',()=>{const cs=$('#cntsum');if(!cs)return;const ch=[...document.querySelectorAll('[data-cid]')].filter(i=>i.value!==''&&+i.value!==+i.dataset.old);cs.textContent=ch.length?`已修改 ${ch.length} 項`:'尚未修改'});
+}
+
+/* ---------- 批次上傳 ---------- */
+function loadX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>rej('無法載入 Excel 解析程式，請稍後再試');document.head.appendChild(s)})}
+function normMonth(v){if(v===''||v==null)return thisMonth();if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)}
+  const m=String(v).match(/(\d{4})\D*(\d{1,2})/);return m?m[1]+'-'+pad(m[2]):thisMonth()}
+const pick=(r,keys)=>{for(const k of Object.keys(r)){const kk=k.replace(/\s/g,'').toLowerCase();if(keys.some(x=>kk.includes(x)))return r[k]}return ''};
+let pending=[];
+function openImport(){openDlg('批次上傳新品',`
+  <p style="margin:0;font-size:15px">上傳 Excel（.xlsx）或 CSV，第一列為欄位名稱：<b>料號、品名、分類、單價、數量、上架月份、備註、下架</b>（品名必填，其他選填）。料號或品名與現有品項相同時，會當作「補貨」加到原品項。</p>
+  <label>選擇檔案<input type="file" id="impf" accept=".xlsx,.xls,.csv"></label>
+  <div id="impv"></div>`,async()=>{
+  if(!pending.length)throw '請先選擇檔案';
+  const msg=await post('import',{rows:pending.map(({match,...p})=>p)});pending=[];toast(msg||'匯入完成')},'確認匯入');
+  pending=[];
+  $('#impf').onchange=async e=>{const file=e.target.files[0];const v=$('#impv');if(!file)return;v.textContent='讀取中…';
+    try{const X=await loadX();const wb=X.read(await file.arrayBuffer(),{codepage:65001});const ws=wb.Sheets[wb.SheetNames[0]];const raw=X.utils.sheet_to_json(ws,{defval:''});
+      const byName=new Map([...S.items].filter(([,i])=>!i.archived).map(([id,i])=>[String(i.name).trim(),id]));const byCode=new Map([...S.items].filter(([,i])=>i.code).map(([id,i])=>[String(i.code),id]));
+      pending=raw.map(r=>({code:String(pick(r,['料號','itemcode','code'])).trim(),archived:/^(是|y|yes|true|1|v)$/i.test(String(pick(r,['下架'])).trim()),name:String(pick(r,['品名','名稱','name','品項'])).trim(),cat:String(pick(r,['分類','類別','category'])).trim(),price:+String(pick(r,['單價','價格','price','金額'])).replace(/[^\d.]/g,'')||0,qty:Math.max(0,Math.floor(+String(pick(r,['數量','qty','庫存','進貨'])).replace(/[^\d.-]/g,'')||0)),month:normMonth(pick(r,['月份','上架','month'])),note:String(pick(r,['備註','note','說明'])).trim()})).filter(p=>p.name&&!/^範例/.test(p.name));
+      pending.forEach(p=>{p.match=(p.code&&byCode.get(p.code))||byName.get(p.name)||'';if(p.match&&!p.price)p.price=+S.items.get(p.match).price||0});
+      if(!pending.length){v.innerHTML='<p class="err">找不到「品名」欄位或資料是空的，請對照範本欄位。</p>';return}
+      v.innerHTML=`<div class="scroll" style="max-height:40vh;overflow:auto"><table><thead><tr><th>狀態</th><th>料號</th><th>品名</th><th>單價</th><th>數量</th><th>月份</th></tr></thead><tbody>${pending.map(p=>`<tr><td><span class="tag ${p.match?'low':''}">${p.match?'補貨':p.archived?'新品・下架':'新品'}</span></td><td class="n">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="n">${money(p.price)}</td><td class="n">${num(p.qty)}</td><td class="n">${esc(p.month)}</td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin:6px 0 0">共 ${pending.length} 筆，總金額 ${money(pending.reduce((s,p)=>s+p.qty*p.price,0))}</p>`;
+    }catch(err){v.innerHTML=`<p class="err">${esc(errMsg(err))}</p>`}};
+}
+
+/* ---------- 下載 ---------- */
+function dl(filename,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+const toCSV=rows=>rows.map(r=>r.map(c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n');
+$('#bTpl').onclick=()=>dl('公關品上傳範本.csv',new Blob(['﻿'+toCSV([['料號','品名','分類','單價','數量','上架月份','備註','下架'],['5400000','範例：模型機 787-10','飛機模型',850,20,'2027-01','範例列會自動略過','']])],{type:'text/csv'}));
+$('#bExp').onclick=async()=>{
+  const rows=ledgerRows();const head=['日期','類型','品名','數量','單價','金額','人員','用途／備註'];
+  const data=rows.map(t=>[t.date,TYPE[t.type],t.itemName,t.type==='out'?-t.qty:t.qty,t.type==='adj'?'':+t.price,t.type==='adj'?'':+t.amount,t.person||'',t.purpose||'']);
+  const inv=active().map(([id,it])=>{const s=S.stock.get(id)||0;return[it.code||'',it.name,it.cat||'',it.month||'',+it.price||0,s,s*(+it.price||0),it.note||'']});
+  try{const X=await loadX();const wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([head,...data]),'收支紀錄');X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['料號','品名','分類','上架月份','單價','庫存','庫存價值','備註'],...inv]),'庫存現況');
+    const u=usage(S.year);X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['年度','預算','已使用','剩餘','扣款時機'],[S.year,u.amt,u.used,u.amt-u.used,u.basis==='in'?'進貨時':'請領時']]),'預算');
+    X.writeFile(wb,`公關品收支_${S.year}.xlsx`)}
+  catch(e){dl(`公關品收支_${S.year}.csv`,new Blob(['﻿'+toCSV([head,...data])],{type:'text/csv'}))}
+};
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.pick)openPick(d.pick);else if(d.c!==undefined){S.cat=d.c;renderPick()}else if(d.in)openIn(d.in);else if(d.cnt)openCount(d.cnt);else if(d.ed)openEdit(d.ed);else if(d.del)openDel(d.del)});
+$('#q').oninput=renderPick;$('#arch').onchange=renderStock;['#fm','#ft'].forEach(s=>$(s).onchange=renderLedger);$('#fp').oninput=renderLedger;
+$('#year').onchange=e=>{S.year=e.target.value;renderAll()};
+$('#bNew').onclick=openNew;$('#bCntAll').onclick=openCountAll;$('#bImp').onclick=openImport;$('#bAdm').onclick=openLogin;
+$('#bRef').onclick=()=>{load();toast('已重新整理')};
+$('#bform').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const y=String(Math.floor(+f.year.value));const amt=+f.amount.value;
+  if(!/^\d{4}$/.test(y)||!(amt>=0))return toast('請確認年度與金額');
+  const btn=f.querySelector('[type=submit]');btn.disabled=true;
+  try{await post('budget',{year:y,amount:amt,basis:f.basis.value,note:f.note.value.trim()});S.year=y;f.amount.blur();renderAll();toast(`${y} 年度預算已儲存`)}catch(err){toast(errMsg(err))}finally{btn.disabled=false}});
+
+const VIEWS=['pick','stock','ledger','budget'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'pick';
+  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+addEventListener('hashchange',route);route();renderAll();
+load();
+setInterval(()=>{if(!document.hidden&&!$('#dlg').open)load(true)},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
+}
+</script>
+</body>
+</html>
