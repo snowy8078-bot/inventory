@@ -270,14 +270,15 @@ function renderHead(){
 /* ---------- 請領 ---------- */
 const sortTx=(a,b)=>String(b.date).localeCompare(String(a.date))||(b.ts||0)-(a.ts||0);
 function renderPick(){
-  const act=active();const cats=[...new Set(act.map(([,i])=>i.cat).filter(Boolean))].sort();
+  const act=active();const inS=act.filter(([id])=>(S.stock.get(id)||0)>0);const cats=[...new Set(inS.map(([,i])=>i.cat).filter(Boolean))].sort();
   if(S.cat&&!cats.includes(S.cat))S.cat='';
   $('#cats').innerHTML=cats.length?['',...cats].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===S.cat}">${c?esc(c):'全部'}</button>`).join(''):'';
   const q=$('#q').value.trim().toLowerCase();
-  const list=act.filter(([,i])=>(!S.cat||i.cat===S.cat)&&(!q||String(i.name).toLowerCase().includes(q)||String(i.code||'').includes(q))).sort((a,b)=>((S.stock.get(a[0])||0)<=0)-((S.stock.get(b[0])||0)<=0)||String(b[1].month||'').localeCompare(String(a[1].month||''))||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
+  const list=inS.filter(([,i])=>(!S.cat||i.cat===S.cat)&&(!q||String(i.name).toLowerCase().includes(q)||String(i.code||'').includes(q))).sort((a,b)=>((S.stock.get(a[0])||0)<=0)-((S.stock.get(b[0])||0)<=0)||String(b[1].month||'').localeCompare(String(a[1].month||''))||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
   const g=$('#grid');
   if(!S.loaded)g.innerHTML='<div class="empty" style="grid-column:1/-1">載入中…</div>';
   else if(!act.length)g.innerHTML=`<div class="empty" style="grid-column:1/-1">還沒有公關品。${S.canEdit?'到「庫存管理」新增品項或批次上傳。':'請管理者先到「庫存管理」上架品項。'}</div>`;
+  else if(!inS.length)g.innerHTML='<div class="empty" style="grid-column:1/-1">目前沒有可請領的品項，庫存都是 0。</div>';
   else if(!list.length)g.innerHTML='<div class="empty" style="grid-column:1/-1">找不到符合的品項。</div>';
   else g.innerHTML=list.map(([id,it])=>{const s=S.stock.get(id)||0;const cl=s<=0?'zero':s<=lowAt(it)?'low':'';
     return `<button type="button" class="card" data-pick="${esc(id)}"${s<=0?' disabled':''}>${imgTag(it)}<div class="b"><span class="nm">${esc(it.name)}</span><span class="mute">${esc(it.cat||'未分類')}${it.month?'・'+esc(it.month)+' 上架':''}</span><div class="ft n"><span>${money(it.price)}</span><span class="tag ${cl}">${s<=0?'缺貨':'庫存 '+num(s)}</span></div></div></button>`}).join('');
