@@ -78,6 +78,13 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 @media(max-width:600px){.cntbox{max-height:58vh}#scats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#scats button{flex:none}}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.grid.dense{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.grid.dense .card{border-radius:10px}.grid.dense .ph{aspect-ratio:1;font-size:28px}.grid.dense .ph img{padding:6px}
+.grid.dense .card .b{padding:7px 9px 9px;gap:3px}.grid.dense .card .b>.mute{display:none}
+.grid.dense .nm{font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.grid.dense .ft{font-size:12.5px;flex-wrap:wrap;gap:4px}.grid.dense .tag{font-size:12px;padding:1px 7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}.seg button{border:0;border-radius:0;min-height:42px;padding:0 14px;font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.dense{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.grid.dense .card .b{padding:6px 7px 8px}.grid.dense .nm{font-size:12.5px}.grid.dense .ft{font-size:11.5px}.grid.dense .tag{font-size:11px;padding:1px 6px}}
 .card{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);text-align:start;padding:0;min-height:0;cursor:pointer}
 .card:disabled{cursor:not-allowed;opacity:.55}
 .ph{aspect-ratio:4/3;background:var(--gr);display:grid;place-items:center;color:#173B67;font-size:42px;font-weight:700;overflow:hidden}
@@ -101,7 +108,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 <section data-v="pick">
   <h2>點選公關品登記請領</h2>
   <p class="mute">登記後庫存會即時扣除，金額計入年度預算。</p>
-  <div class="tools"><input type="search" id="q" placeholder="搜尋品名或料號…" aria-label="搜尋品名"></div>
+  <div class="tools"><input type="search" id="q" placeholder="搜尋品名或料號…" aria-label="搜尋品名"><div class="seg" role="group" aria-label="顯示方式"><button type="button" data-view="dense">相簿</button><button type="button" data-view="big">大圖</button></div></div>
   <div class="chips" id="cats"></div>
   <div class="grid" id="grid"></div>
   <div class="two">
@@ -492,7 +499,7 @@ $('#bExp').onclick=async()=>{
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.pick)openPick(d.pick);else if(d.c!==undefined){S.cat=d.c;renderPick()}else if(d.sc!==undefined){S.scat=d.sc;renderStock()}else if(d.in)openIn(d.in);else if(d.cnt)openCount(d.cnt);else if(d.ed)openEdit(d.ed);else if(d.del)openDel(d.del)});
+  if(d.view){ls.view=d.view;saveLS();applyView()}else if(d.pick)openPick(d.pick);else if(d.c!==undefined){S.cat=d.c;renderPick()}else if(d.sc!==undefined){S.scat=d.sc;renderStock()}else if(d.in)openIn(d.in);else if(d.cnt)openCount(d.cnt);else if(d.ed)openEdit(d.ed);else if(d.del)openDel(d.del)});
 $('#q').oninput=renderPick;$('#arch').onchange=renderStock;$('#sq').oninput=renderStock;['#fm','#ft'].forEach(s=>$(s).onchange=renderLedger);$('#fp').oninput=renderLedger;
 $('#year').onchange=e=>{S.year=e.target.value;renderAll()};
 $('#bNew').onclick=openNew;$('#bCntAll').onclick=openCountAll;$('#bPh').onclick=openPhotos;$('#bImp').onclick=openImport;$('#bAdm').onclick=openLogin;
@@ -506,7 +513,8 @@ const VIEWS=['pick','stock','ledger','budget'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'pick';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
-addEventListener('hashchange',route);route();renderAll();
+function applyView(){const dense=ls.view!=='big';$('#grid').classList.toggle('dense',dense);document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.view==='dense')===dense)))}
+addEventListener('hashchange',route);route();applyView();renderAll();
 load();
 setInterval(()=>{if(!document.hidden&&!$('#dlg').open)load(true)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
