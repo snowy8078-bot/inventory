@@ -110,11 +110,11 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .acc{border-bottom:1px solid var(--line)}.acc summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700}.acc summary::-webkit-details-marker{display:none}.acc summary .mute{font-weight:400;margin-inline-start:auto}.acc summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px 4px;transition:transform .2s}.acc[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}.acc .feed{margin:0 0 8px;padding-inline-start:12px}.acc .feed li:last-child{border-bottom:0}
 </style>
 <nav><div class="wrap">
-  <a href="#pick" data-top="pick">我要請領</a><a href="#m-budget" data-top="manage">我要管理</a>
+  <a href="#pick" data-top="pick">我要請領</a><a href="#m-import" data-top="manage">我要管理</a>
 </div></nav>
 
 <main class="wrap">
-<div class="subnav" id="subnav"><a href="#m-budget">預算</a><a href="#m-import">匯入新品</a><a href="#m-count">盤點</a></div>
+<div class="subnav" id="subnav"><a href="#m-import">新增品項</a><a href="#m-count">盤點</a><a href="#m-budget">預算</a></div>
 <p class="needlogin" id="needlogin">目前是檢視模式，修改資料前請先登入管理者。<button type="button" id="bLogin2" class="pri">管理者登入</button></p>
 <section data-v="pick">
   <h2>點選公關品登記請領</h2>
@@ -129,7 +129,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 </section>
 
 <section data-v="m-import">
-  <h2>匯入新品</h2>
+  <h2>新增品項</h2>
   <p class="mute">每月拿到新品清單時，依序做這三步。料號已存在的品項不會重複建立。</p>
   <ol class="steps">
     <li><b>上傳品項 Excel</b><span class="mute">欄位：料號、品名、分類、單價、數量、上架月份、備註、下架。也可匯入請領紀錄（加日期、申請人、需求欄）。</span><button class="pri adm" id="bImp">批次上傳 Excel／CSV</button></li>
@@ -530,7 +530,7 @@ $('#bform').addEventListener('submit',async e=>{e.preventDefault();const f=e.tar
   const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{await post('budget',{year:y,amount:amt,basis:f.basis.value,note:f.note.value.trim()});S.year=y;f.amount.blur();renderAll();toast(`${y} 年度預算已儲存`)}catch(err){toast(errMsg(err))}finally{btn.disabled=false}});
 
-const VIEWS=['pick','m-budget','m-import','m-count'];const LEGACY={stock:'m-count',ledger:'m-budget',budget:'m-budget',manage:'m-budget'};
+const VIEWS=['pick','m-budget','m-import','m-count'];const LEGACY={stock:'m-count',ledger:'m-budget',budget:'m-budget',manage:'m-import'};
 function route(){let v=location.hash.slice(1);v=LEGACY[v]||v;if(!VIEWS.includes(v))v='pick';const m=v!=='pick';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.top===(m?'manage':'pick')));
