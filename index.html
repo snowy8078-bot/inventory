@@ -26,7 +26,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;
 <body>
 
 <style>
-header{background:var(--dg);color:#fff;border-bottom:6px solid var(--o)}
+header{background:var(--dg);color:#fff;border-bottom:6px solid var(--o)}header .wrap{position:relative}
+#bBak{position:absolute;top:12px;right:20px;min-height:38px;padding:0 14px;font-size:14px;background:#ffffff14;color:#fff;border-color:#ffffff40}
+@media(max-width:760px){header h1{padding-inline-end:84px}#bBak{right:16px;padding:0 10px}#bBak .bk{display:none}}
 header .wrap{padding-top:26px;padding-bottom:26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
 header h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 6px;font-weight:700}
 header .sub{color:#cddbea;margin:0;font-size:15px}
@@ -46,6 +48,7 @@ header .sub{color:#cddbea;margin:0;font-size:15px}
 </style>
 <header>
   <div class="wrap">
+    <button type="button" id="bBak" title="下載所有品項、紀錄與預算的 Excel 備份">⤓ <span class="bk">資料</span>備份</button>
     <div>
       <h1>公關品庫存與預算</h1>
       <p class="sub">社群組公關品請領登記・庫存自動加減・年度預算記帳</p>
@@ -508,6 +511,20 @@ function openImport(){openDlg('批次上傳新品',`
 function dl(filename,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const toCSV=rows=>rows.map(r=>r.map(c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n');
 $('#bTpl').onclick=()=>dl('公關品上傳範本.csv',new Blob(['﻿'+toCSV([['料號','品名','分類','單價','數量','上架月份','備註','下架'],['5400000','範例：模型機 787-10','飛機模型',850,20,'2027-01','範例列會自動略過','']])],{type:'text/csv'}));
+$('#bBak').onclick=async()=>{
+  if(!S.loaded||!ready()){toast('資料還沒載入，請稍候再試');return}
+  const b=$('#bBak');b.disabled=true;
+  try{const X=await loadX();const wb=X.utils.book_new();
+    const items=[...S.items.entries()].map(([id,i])=>[id,i.code||'',i.name,i.cat||'',+i.price||0,i.month||'',S.stock.get(id)||0,i.note||'',i.archived?'是':'',i.img||'']);
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['id','料號','品名','分類','單價','上架月份','目前庫存','備註','下架','照片ID'],...items]),'品項');
+    const tx=[...S.txns].sort((a,b)=>String(a.date).localeCompare(String(b.date))||(a.ts||0)-(b.ts||0)).map(t=>[t.id,t.date,TYPE[t.type]||t.type,t.itemId,t.itemName,+t.qty||0,+t.price||0,+t.amount||0,t.person||'',t.purpose||'']);
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['id','日期','類型','品項ID','品名','數量','單價','金額','人員','用途備註'],...tx]),'紀錄');
+    const bs=[...S.budgets.entries()].sort().map(([y,v])=>{const u=usage(y);return[y,+v.amount||0,v.basis==='in'?'進貨時':'請領時',u.used,u.amt-u.used,v.note||'']});
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['年度','預算','扣款時機','已使用','剩餘','備註'],...bs]),'預算');
+    const d=new Date();const stamp=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes());
+    X.writeFile(wb,`公關品備份_${stamp}.xlsx`);toast(`已下載備份：${S.items.size} 項品項、${S.txns.length} 筆紀錄`);
+  }catch(e){toast('備份失敗：'+errMsg(e))}finally{b.disabled=false}
+};
 $('#bExp').onclick=async()=>{
   const rows=ledgerRows();const head=['日期','類型','品名','數量','單價','金額','人員','用途／備註'];
   const data=rows.map(t=>[t.date,TYPE[t.type],t.itemName,t.type==='out'?-t.qty:t.qty,t.type==='adj'?'':+t.price,t.type==='adj'?'':+t.amount,t.person||'',t.purpose||'']);
