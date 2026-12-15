@@ -273,7 +273,7 @@ function renderPick(){
   if(S.cat&&!cats.includes(S.cat))S.cat='';
   $('#cats').innerHTML=cats.length?['',...cats].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===S.cat}">${c?esc(c):'全部'}</button>`).join(''):'';
   const q=$('#q').value.trim().toLowerCase();
-  const list=act.filter(([,i])=>(!S.cat||i.cat===S.cat)&&(!q||String(i.name).toLowerCase().includes(q)||String(i.code||'').includes(q))).sort((a,b)=>String(b[1].month||'').localeCompare(String(a[1].month||''))||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
+  const list=act.filter(([,i])=>(!S.cat||i.cat===S.cat)&&(!q||String(i.name).toLowerCase().includes(q)||String(i.code||'').includes(q))).sort((a,b)=>((S.stock.get(a[0])||0)<=0)-((S.stock.get(b[0])||0)<=0)||String(b[1].month||'').localeCompare(String(a[1].month||''))||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
   const g=$('#grid');
   if(!S.loaded)g.innerHTML='<div class="empty" style="grid-column:1/-1">載入中…</div>';
   else if(!act.length)g.innerHTML=`<div class="empty" style="grid-column:1/-1">還沒有公關品。${S.canEdit?'到「庫存管理」新增品項或批次上傳。':'請管理者先到「庫存管理」上架品項。'}</div>`;
