@@ -225,7 +225,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 const net=m=>{const n=$('#net');n.textContent=m||'';n.style.display=m?'block':'none'};
 const errMsg=e=>typeof e==='string'?e:(e&&e.message)||'操作失敗，請稍後再試';
 const imgTag=(it,cls='ph')=>`<div class="${cls}">${it.img?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(it.img)}&sz=w600">`:esc((it.name||'?').trim().charAt(0))}</div>`;
-const lowAt=it=>Number.isFinite(+it.lowAt)&&it.lowAt!==''?+it.lowAt:3;
+const lowAt=()=>0;
 const active=()=>[...S.items.entries()].filter(([,it])=>!it.archived);
 
 /* ---------- 後台連線 ---------- */
@@ -264,7 +264,7 @@ function renderHead(){
     m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:#F47A45':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
   const act=active();let pcs=0,val=0,low=0;
   for(const[id,it]of act){const s=S.stock.get(id)||0;pcs+=s;val+=s*(+it.price||0);if(s<=lowAt(it))low++}
-  $('#kpis').innerHTML=`<div><b>${num(act.length)}</b><span>上架品項</span></div><div><b>${num(pcs)}</b><span>庫存總件數</span></div><div><b>${money(val)}</b><span>庫存價值</span></div><div class="${low?'warn':''}"><b>${num(low)}</b><span>低庫存／缺貨品項</span></div>`;
+  $('#kpis').innerHTML=`<div><b>${num(act.length)}</b><span>上架品項</span></div><div><b>${num(pcs)}</b><span>庫存總件數</span></div><div><b>${money(val)}</b><span>庫存價值</span></div><div class="${low?'warn':''}"><b>${num(low)}</b><span>未申請品項</span></div>`;
 }
 
 /* ---------- 請領 ---------- */
@@ -371,9 +371,8 @@ function itemForm(it={},isNew){return `
   <div class="r2"><label>品名<input name="name" required value="${esc(it.name||'')}"></label><label>料號<input name="code" value="${esc(it.code||'')}" class="n" placeholder="例：5401859"></label></div>
   <div class="r2"><label>分類<input name="cat" list="catlist" value="${esc(it.cat||'')}" placeholder="例：文具、玩偶"></label><label>上架月份<input name="month" type="month" value="${esc(it.month||thisMonth())}"></label></div>
   <datalist id="catlist">${[...new Set([...S.items.values()].map(i=>i.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-  <div class="r2"><label>單價（NT$）<input name="price" type="number" min="0" step="any" required value="${esc(it.price??'')}" class="n"></label>${isNew?'<label>初始數量<input name="qty" type="number" min="0" step="1" value="0" class="n"></label>':`<label>低庫存警示<input name="lowAt" type="number" min="0" value="${esc(lowAt(it))}" class="n"></label>`}</div>
-  ${isNew?'<label>低庫存警示（剩幾件時提醒）<input name="lowAt" type="number" min="0" value="3" class="n"></label>':''}
-  <label>備註<input name="note" value="${esc(it.note||'')}" placeholder="例：2027 農曆新年限定"></label>
+  <div class="r2"><label>單價（NT$）<input name="price" type="number" min="0" step="any" required value="${esc(it.price??'')}" class="n"></label>${isNew?'<label>初始數量<input name="qty" type="number" min="0" step="1" value="0" class="n"></label>':''}</div>
+    <label>備註<input name="note" value="${esc(it.note||'')}" placeholder="例：2027 農曆新年限定"></label>
   <label>照片${it.img?'（重新選擇即可替換）':'（選填）'}<input name="photo" type="file" accept="image/*"></label>
   ${isNew?'':`<label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" name="archived" ${it.archived?'checked':''} style="width:20px;min-height:20px"> 下架（不再出現在請領清單，紀錄保留）</label>`}`}
 
