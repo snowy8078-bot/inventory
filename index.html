@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>公關品庫存與預算</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500&family=Noto+Serif+TC:wght@500;700;900&family=Inter:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f2ec,#121110);--ink:light-dark(#111111,#f2eee6);--mute:light-dark(#6d675f,#a8a198);--line:light-dark(#d9d2c6,#34312c);--card:light-dark(#fbfaf7,#1a1917);--g:light-dark(#111111,#f2eee6);--dg:light-dark(#f5f2ec,#121110);--o:light-dark(#b3001b,#ff5a6e);--y:light-dark(#b3001b,#ff5a6e);--gr:light-dark(#e9e3d8,#24221f);--bad:light-dark(#b3001b,#ff5a6e);--px:light-dark(#111111,#f2eee6)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#000000,#f5f5f5);--mute:light-dark(#5c5c5c,#a6a6a6);--line:light-dark(#d6d6d6,#333333);--card:light-dark(#f2f2f2,#1a1a1a);--g:light-dark(#000000,#f5f5f5);--dg:light-dark(#ffffff,#0d0d0d);--o:#e30613;--y:#e30613;--gr:light-dark(#ececec,#242424);--bad:#e30613;--px:light-dark(#000000,#f5f5f5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Inter",system-ui,sans-serif;overflow-x:clip}
@@ -57,7 +57,7 @@ header h1{margin:0;font-size:clamp(30px,5.2vw,58px);line-height:1;font-weight:90
 <header>
   <div class="wrap mast">
     <div class="mtop">
-      <div><p class="kick">The Social Team Edit — PR Gifts</p><h1>公關品庫存與預算</h1></div>
+      <div><p class="kick">社群組 ／ PR Gifts</p><h1>公關品庫存與預算</h1></div>
       <div class="util"><select id="year" class="n" aria-label="檢視年度"></select><button type="button" id="bAdm">管理者登入</button><button type="button" id="bRef" aria-label="重新整理">↻ 重新整理</button><button type="button" id="bBak" title="下載所有品項、紀錄與預算的 Excel 備份">⤓ <span class="bk">資料</span>備份</button></div>
     </div>
     <div class="band"><div class="meter" id="meter"><div class="lab">年度預算</div><div class="big n">—</div></div><div class="kpis n" id="kpis"></div></div>
@@ -223,47 +223,58 @@ dialog.wide{width:min(760px,96vw)}
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
 <div id="toast" role="status"></div>
 
-<style id="editorial">
-h1,h2,h3,.modes a,.acc summary,.card .nm,.steps li b,dialog h3{font-family:"Noto Serif TC","Playfair Display",serif}
-.n,.kpis b,.meter .big{font-family:"Playfair Display","Noto Serif TC",serif;font-variant-numeric:lining-nums tabular-nums}
-main{padding-top:36px!important}
-h2{font-size:clamp(26px,3vw,34px);font-weight:900;letter-spacing:-.01em;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:10px}
-h3{font-weight:700}
-button,.btn,select{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent;color:var(--ink);box-shadow:none;font-weight:500;letter-spacing:.02em}
+<style id="swiss">
+body,button,input,select,textarea{font-family:"Inter","Noto Sans TC",system-ui,sans-serif}
+h1,h2,h3,.modes a,.acc summary,.card .nm,.steps li b,dialog h3{font-family:"Inter","Noto Sans TC",sans-serif}
+.n,.kpis b,.meter .big,.sum b{font-family:"Inter","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+header{border-bottom:0}
+.kick{font:700 13px/1.2 "Inter","Noto Sans TC",sans-serif;color:var(--o);letter-spacing:.02em}
+header h1{font-weight:900;letter-spacing:-.03em;font-size:clamp(30px,5.4vw,60px)}
+.mtop{border-bottom:4px solid var(--ink)}
+.meter .big{font-weight:800}.kpis{grid-template-columns:1fr 1fr 1.6fr 1fr}.kpis b{font-weight:800;font-size:clamp(18px,2.2vw,30px)}.kpis div{border-left:1px solid var(--ink)}
+.kpis .warn b{color:var(--o)}
+.bar{height:6px;background:var(--gr)}.bar i{background:var(--o)}
+.modes{border-top:0;gap:8px;padding-bottom:16px}
+.modes a{border:2px solid var(--ink)!important;font-weight:900;letter-spacing:-.01em;align-items:flex-start;padding:0 20px}
+.modes a+a{border-left:2px solid var(--ink)}
+.modes a em{font:500 13px "Inter",sans-serif;font-style:normal;color:var(--mute);letter-spacing:.02em}
+.modes a[aria-current]{background:var(--o);border-color:var(--o)!important;color:#fff}.modes a[aria-current] em{color:#fff;opacity:.85}
+.modes a:not([aria-current]):hover{background:var(--ink);color:var(--bg)}.modes a:not([aria-current]):hover em{color:var(--bg)}
+main{padding-top:28px!important}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:900;letter-spacing:-.02em;margin:0 0 6px}
+h3{font-weight:800;letter-spacing:-.01em}
+button,.btn,select{border-radius:0!important;border:2px solid var(--ink)!important;background:var(--bg);color:var(--ink);box-shadow:none;font-weight:700}
 button:hover:not(:disabled):not(.card),.btn:hover{background:var(--ink);color:var(--bg)}
 button.pri{background:var(--ink);color:var(--bg)}button.o{background:var(--o);border-color:var(--o)!important;color:#fff}
-input,textarea{border-radius:0!important;border:1px solid var(--line)!important;background:var(--card)}
-input:focus,textarea:focus,select:focus{border-color:var(--ink)!important}
-.chips{gap:4px 18px}.chips button,.subnav a,.seg button{border:0!important;background:none!important;color:var(--mute);border-radius:0!important;padding:0 2px;min-height:38px;font-size:15px;border-bottom:2px solid transparent!important;box-shadow:none}
-.chips button[aria-pressed=true],.subnav a[aria-current],.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)!important;font-weight:700}
-.chips button:hover,.subnav a:hover,.seg button:hover{color:var(--ink)!important;background:none!important}
-.subnav{gap:4px 22px;border-bottom:1px solid var(--line);padding:6px 0 0;margin-bottom:26px}.subnav a{font-family:"Noto Serif TC",serif;font-size:17px;padding-bottom:6px}
-.seg{border:0;gap:14px}
-.grid{gap:28px 20px}.grid.dense{gap:22px 14px}
+button.o:hover:not(:disabled){background:#b8000f!important;border-color:#b8000f!important}
+input,textarea{border-radius:0!important;border:2px solid var(--ink)!important;background:var(--bg)}
+.chips{gap:6px}.chips button,.subnav a,.seg button{border:2px solid var(--ink)!important;border-radius:0!important;background:var(--bg);color:var(--ink);min-height:38px;padding:0 14px;font-size:14px;font-weight:700;box-shadow:none}
+.chips button[aria-pressed=true],.subnav a[aria-current],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.subnav{gap:6px;padding:0;margin-bottom:24px;border:0}.subnav a{text-decoration:none;display:inline-flex;align-items:center}
+.seg{border:0;gap:0;border-radius:0;overflow:visible;box-shadow:none}.seg button+button{border-left:0!important}
+.grid{gap:20px 16px}.grid.dense{gap:16px 12px}
 .card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible}
-.card .ph{border:1px solid var(--line);transition:border-color .2s}.card:hover:not(:disabled) .ph{border-color:var(--ink)}
-.card .ph img{transition:transform .35s}.card:hover:not(:disabled) .ph img{transform:scale(1.04)}
-.ph{background:var(--gr);color:var(--ink);font-family:"Noto Serif TC",serif}
-.card .b,.grid.dense .card .b{padding:10px 0 0}
-.card .nm{font-weight:700}.grid.dense .nm{font-size:14px}
-.card .ft span:first-child{font:italic 500 15px "Playfair Display",serif}
-.tag{background:none!important;border:0;border-radius:0;padding:0!important;color:var(--mute)!important;font-size:12.5px;font-weight:500;letter-spacing:.02em}
+.card .ph{border:0;background:#fff}.card:hover:not(:disabled) .ph{outline:2px solid var(--ink);outline-offset:-2px}
+.ph{background:var(--gr);color:var(--ink)}
+.card .b,.grid.dense .card .b{padding:8px 0 0;border-top:2px solid var(--ink);margin-top:0}
+.card .nm{font-weight:700;letter-spacing:-.01em}
+.card .ft span:first-child{font-weight:700}
+.tag{background:none!important;border:0;border-radius:0;padding:0!important;color:var(--mute)!important;font-size:12.5px;font-weight:700}
 .tag.zero{color:var(--o)!important}
-.tt{border-radius:0;background:none!important;padding:0;font-weight:700;color:var(--ink)!important}.tt.out{color:var(--o)!important}.tt.adj{color:var(--mute)!important}
-.steps{gap:0;border-top:1px solid var(--ink)}
-.steps li{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none;padding:22px 0;grid-template-columns:64px minmax(0,1fr)}
-.steps li::before{width:auto;height:auto;background:none;color:var(--o);border:0;font:italic 500 44px/1 "Playfair Display",serif;box-shadow:none;place-items:start}
-.steps li b{font-size:20px}
-.needlogin,.empty{border-radius:0!important;border:1px solid var(--ink)!important;background:var(--card);box-shadow:none}
-dialog{border-radius:0!important;border:1px solid var(--ink)!important;box-shadow:0 30px 80px #0004}
-.sum div{border-top:1px solid var(--ink)}.sum div.hot{border-top:3px solid var(--o)}
-.sum b{font-family:"Playfair Display",serif;font-weight:500}
-.mr .t i{border-radius:0;height:6px}.mr .t i.o{background:var(--o)}.mr .t i.g{background:var(--ink)}
+.tt{border-radius:0;padding:1px 6px;font-weight:700}.tt.out{background:var(--o)!important;color:#fff!important}.tt.in{background:var(--ink)!important;color:var(--bg)!important}.tt.adj{background:var(--gr)!important;color:var(--ink)!important}
+.steps{gap:0;border-top:4px solid var(--ink)}
+.steps li{border:0!important;border-bottom:1px solid var(--ink)!important;border-radius:0!important;background:none!important;box-shadow:none;padding:20px 0;grid-template-columns:72px minmax(0,1fr)}
+.steps li::before{width:auto;height:auto;background:none;color:var(--o);border:0;font:900 52px/1 "Inter",sans-serif;letter-spacing:-.04em;box-shadow:none;place-items:start}
+.steps li b{font-size:20px;font-weight:800}
+.needlogin,.empty{border-radius:0!important;border:2px solid var(--ink)!important;background:var(--bg);box-shadow:none}
+dialog{border-radius:0!important;border:2px solid var(--ink)!important;box-shadow:12px 12px 0 var(--o)}
+.sum div{border-top:4px solid var(--ink)}.sum div.hot{border-top-color:var(--o)}
+.sum b{font-weight:800}
+.mr .t i{border-radius:0;height:8px}.mr .t i.o{background:var(--o)}.mr .t i.g{background:var(--ink)}
 .legend i{border-radius:0}
-.acc summary{font-size:17px}.acc{border-bottom:1px solid var(--line)}
-.feed li{font-size:15px}
-#toast{border-radius:0;background:var(--ink);color:var(--bg);border:0}
-@media (prefers-reduced-motion:reduce){.card:hover .ph img{transform:none}}
+.acc{border-bottom:1px solid var(--ink)}.acc summary{font-weight:800}
+#toast{border-radius:0;background:var(--ink);color:var(--bg);border:0;font-weight:700}
+@media(max-width:760px){.kpis b{font-size:13px}.kpis{grid-template-columns:.8fr .9fr 1.5fr 1fr}.modes{gap:6px;padding-bottom:12px}.modes a{padding:0 14px;min-height:60px}.mtop{border-bottom-width:3px}}
 </style>
 <script>
 {
