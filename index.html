@@ -427,10 +427,11 @@ function openPhotos(){
 function loadX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>rej('無法載入 Excel 解析程式，請稍後再試');document.head.appendChild(s)})}
 function normMonth(v){if(v===''||v==null)return thisMonth();if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)}
   const m=String(v).match(/(\d{4})\D*(\d{1,2})/);return m?m[1]+'-'+pad(m[2]):thisMonth()}
-const pick=(r,keys)=>{for(const k of Object.keys(r)){const kk=k.replace(/\s/g,'').toLowerCase();if(keys.some(x=>kk.includes(x)))return r[k]}return ''};
+const pick=(r,keys)=>{for(const k of Object.keys(r)){const kk=k.replace(/\s/g,'').toLowerCase();if(kk.includes('總'))continue;if(keys.some(x=>kk.includes(x)))return r[k]}return ''};
+function normDate(v){if(v===''||v==null)return '';if(typeof v==='number'){if(v>19000000&&v<30000000){const s=String(v);return s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)}if(v>20000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}}const m=String(v).match(/(\d{4})\D?(\d{1,2})\D?(\d{1,2})/);return m?m[1]+'-'+pad(m[2])+'-'+pad(m[3]):''}
 let pending=[];
 function openImport(){openDlg('批次上傳新品',`
-  <p style="margin:0;font-size:15px">上傳 Excel（.xlsx）或 CSV，第一列為欄位名稱：<b>料號、品名、分類、單價、數量、上架月份、備註、下架</b>（品名必填，其他選填）。料號或品名與現有品項相同時，會當作「補貨」加到原品項。</p>
+  <p style="margin:0;font-size:15px">上傳 Excel（.xlsx）或 CSV，第一列為欄位名稱：<b>料號、品名、分類、單價、數量、上架月份、備註、下架</b>（品名必填，其他選填）。料號或品名與現有品項相同時，會當作「補貨」加到原品項。匯入過去的請領紀錄時，可再加 <b>日期、申請人、需求</b> 欄，進貨紀錄會用原本的日期與人員；空白格會沿用上一列（適用合併儲存格）。</p>
   <label>選擇檔案<input type="file" id="impf" accept=".xlsx,.xls,.csv"></label>
   <div id="impv"></div>`,async()=>{
   if(!pending.length)throw '請先選擇檔案';
@@ -439,10 +440,11 @@ function openImport(){openDlg('批次上傳新品',`
   $('#impf').onchange=async e=>{const file=e.target.files[0];const v=$('#impv');if(!file)return;v.textContent='讀取中…';
     try{const X=await loadX();const wb=X.read(await file.arrayBuffer(),{codepage:65001});const ws=wb.Sheets[wb.SheetNames[0]];const raw=X.utils.sheet_to_json(ws,{defval:''});
       const byName=new Map([...S.items].filter(([,i])=>!i.archived).map(([id,i])=>[String(i.name).trim(),id]));const byCode=new Map([...S.items].filter(([,i])=>i.code).map(([id,i])=>[String(i.code),id]));
-      pending=raw.map(r=>({code:String(pick(r,['料號','itemcode','code'])).trim(),archived:/^(是|y|yes|true|1|v)$/i.test(String(pick(r,['下架'])).trim()),name:String(pick(r,['品名','名稱','name','品項'])).trim(),cat:String(pick(r,['分類','類別','category'])).trim(),price:+String(pick(r,['單價','價格','price','金額'])).replace(/[^\d.]/g,'')||0,qty:Math.max(0,Math.floor(+String(pick(r,['數量','qty','庫存','進貨'])).replace(/[^\d.-]/g,'')||0)),month:normMonth(pick(r,['月份','上架','month'])),note:String(pick(r,['備註','note','說明'])).trim()})).filter(p=>p.name&&!/^範例/.test(p.name));
+      let lastD='',lastP='',lastU='';
+      pending=raw.map(r=>{const d=normDate(pick(r,['日期','date']));if(d)lastD=d;const pp=String(pick(r,['申請人','經手人','人員'])).trim();if(pp)lastP=pp;const uu=String(pick(r,['需求','用途'])).trim();if(uu)lastU=uu;return{date:lastD,person:lastP,purpose:lastU,code:String(pick(r,['料號','品項代碼','itemcode','code'])).trim(),archived:/^(是|y|yes|true|1|v)$/i.test(String(pick(r,['下架'])).trim()),name:String(pick(r,['品名','名稱','name','品項'])).trim(),cat:String(pick(r,['分類','類別','category'])).trim(),price:+String(pick(r,['單價','價格','price','金額'])).replace(/[^\d.]/g,'')||0,qty:Math.max(0,Math.floor(+String(pick(r,['數量','qty','庫存','進貨'])).replace(/[^\d.-]/g,'')||0)),month:normMonth(pick(r,['月份','上架','month'])),note:String(pick(r,['備註','note','說明'])).trim()}}).filter(p=>p.name&&!/^範例/.test(p.name));
       pending.forEach(p=>{p.match=(p.code&&byCode.get(p.code))||byName.get(p.name)||'';if(p.match&&!p.price)p.price=+S.items.get(p.match).price||0});
       if(!pending.length){v.innerHTML='<p class="err">找不到「品名」欄位或資料是空的，請對照範本欄位。</p>';return}
-      v.innerHTML=`<div class="scroll" style="max-height:40vh;overflow:auto"><table><thead><tr><th>狀態</th><th>料號</th><th>品名</th><th>單價</th><th>數量</th><th>月份</th></tr></thead><tbody>${pending.map(p=>`<tr><td><span class="tag ${p.match?'low':''}">${p.match?'補貨':p.archived?'新品・下架':'新品'}</span></td><td class="n">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="n">${money(p.price)}</td><td class="n">${num(p.qty)}</td><td class="n">${esc(p.month)}</td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin:6px 0 0">共 ${pending.length} 筆，總金額 ${money(pending.reduce((s,p)=>s+p.qty*p.price,0))}</p>`;
+      v.innerHTML=`<div class="scroll" style="max-height:40vh;overflow:auto"><table><thead><tr><th>狀態</th><th>料號</th><th>品名</th><th>單價</th><th>數量</th><th>${pending.some(p=>p.date)?'日期／申請人':'月份'}</th></tr></thead><tbody>${pending.map(p=>`<tr><td><span class="tag ${p.match?'low':''}">${p.match?'補貨':p.archived?'新品・下架':'新品'}</span></td><td class="n">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="n">${money(p.price)}</td><td class="n">${num(p.qty)}</td><td class="n">${p.date?esc(p.date)+(p.person?'　'+esc(p.person):''):esc(p.month)}</td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin:6px 0 0">共 ${pending.length} 筆，總金額 ${money(pending.reduce((s,p)=>s+p.qty*p.price,0))}</p>`;
     }catch(err){v.innerHTML=`<p class="err">${esc(errMsg(err))}</p>`}};
 }
 
