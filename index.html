@@ -63,6 +63,14 @@ nav .wrap{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;padding:14px 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
 nav a[aria-current]{color:var(--ink);border-color:var(--o)}
 main{padding:24px 0 60px}
+.subnav{display:none;gap:8px;padding:18px 0 22px;flex-wrap:wrap}.subnav.on{display:flex}
+.subnav a{min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:20px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}
+.subnav a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.needlogin{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.needlogin.on{display:flex}
+.steps{list-style:none;counter-reset:s;padding:0;margin:18px 0;display:grid;gap:12px;max-width:760px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 14px;align-items:start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.steps li::before{content:counter(s);grid-row:span 3;width:40px;height:40px;border-radius:50%;background:var(--dg);color:#fff;display:grid;place-items:center;font-weight:700}
+.steps li>*{grid-column:2}.steps li button,.steps li .btn{justify-self:start;margin-top:6px}
 section[data-v]{display:none}section[data-v].on{display:block}
 h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
@@ -102,10 +110,12 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .acc{border-bottom:1px solid var(--line)}.acc summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700}.acc summary::-webkit-details-marker{display:none}.acc summary .mute{font-weight:400;margin-inline-start:auto}.acc summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px 4px;transition:transform .2s}.acc[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}.acc .feed{margin:0 0 8px;padding-inline-start:12px}.acc .feed li:last-child{border-bottom:0}
 </style>
 <nav><div class="wrap">
-  <a href="#pick">請領登記</a><a href="#stock">庫存管理</a><a href="#ledger">收支紀錄</a><a href="#budget">預算設定</a>
+  <a href="#pick" data-top="pick">我要請領</a><a href="#m-budget" data-top="manage">我要管理</a>
 </div></nav>
 
 <main class="wrap">
+<div class="subnav" id="subnav"><a href="#m-budget">預算</a><a href="#m-import">匯入新品</a><a href="#m-count">盤點</a></div>
+<p class="needlogin" id="needlogin">目前是檢視模式，修改資料前請先登入管理者。<button type="button" id="bLogin2" class="pri">管理者登入</button></p>
 <section data-v="pick">
   <h2>點選公關品登記請領</h2>
   <p class="mute">登記後庫存會即時扣除，金額計入年度預算。</p>
@@ -118,15 +128,22 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
   </div>
 </section>
 
-<section data-v="stock">
-  <h2>庫存管理</h2>
-  <p class="mute" id="stocknote">新品上架、進貨補貨、盤點調整都在這裡。</p>
+<section data-v="m-import">
+  <h2>匯入新品</h2>
+  <p class="mute">每月拿到新品清單時，依序做這三步。料號已存在的品項不會重複建立。</p>
+  <ol class="steps">
+    <li><b>上傳品項 Excel</b><span class="mute">欄位：料號、品名、分類、單價、數量、上架月份、備註、下架。也可匯入請領紀錄（加日期、申請人、需求欄）。</span><button class="pri adm" id="bImp">批次上傳 Excel／CSV</button></li>
+    <li><b>上傳照片</b><span class="mute">一次全選，檔名請用料號，例如 5401859.jpg。</span><button class="adm" id="bPh">批次上傳照片</button></li>
+    <li><b>到「盤點」填實際數量</b><span class="mute">匯入後的新品數量是 0，盤點後才會出現在請領頁。</span><a class="btn adm" href="#m-count" style="display:inline-flex;align-items:center;text-decoration:none">前往盤點 →</a></li>
+  </ol>
+  <div class="tools adm"><button id="bNew">＋ 單筆新增品項</button><button id="bTpl">下載上傳範本</button></div>
+</section>
+
+<section data-v="m-count">
+  <h2>盤點</h2>
+  <p class="mute" id="stocknote"></p>
   <div class="tools" id="stocktools">
-    <button class="pri" id="bNew">＋ 新增品項</button>
     <button id="bCntAll" class="o">一次盤點全部</button>
-    <button id="bImp">批次上傳 Excel／CSV</button>
-    <button id="bPh">批次上傳照片</button>
-    <button id="bTpl">下載上傳範本</button>
     <label style="display:flex;gap:8px;align-items:center;font-size:14px;width:auto"><input type="checkbox" id="arch" style="width:20px;min-height:20px"> 顯示已下架</label>
   </div>
   <div class="tools"><input type="search" id="sq" placeholder="搜尋品名或料號…" aria-label="搜尋庫存品項"></div>
@@ -150,7 +167,23 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .x{min-height:36px;padding:0 10px;font-size:13px}
 @media(max-width:600px){.sum{grid-template-columns:1fr}}
 </style>
-<section data-v="ledger">
+<section data-v="m-budget">
+  <h2>預算設定</h2>
+  <p class="mute" id="bnote">輸入年度編列預算，並選擇哪一種紀錄要扣預算。</p>
+  <form id="bform" style="display:grid;gap:14px;max-width:520px;margin-top:16px">
+    <label>年度<input name="year" type="number" min="2020" max="2100" required class="n"></label>
+    <label>年度預算（NT$）<input name="amount" type="number" min="0" step="1" required class="n"></label>
+    <fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 14px"><legend class="mute">預算扣款時機</legend>
+      <label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="radio" name="basis" value="out" checked style="width:20px;min-height:20px"> 同仁請領時扣預算（以單價 × 數量計）</label>
+      <label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="radio" name="basis" value="in" style="width:20px;min-height:20px"> 進貨／新品上架時扣預算</label>
+    </fieldset>
+    <label>備註<input name="note" placeholder="例：含 ITF 旅展與小小空服營公關品"></label>
+    <div><button class="pri" type="submit">儲存預算</button></div>
+  </form>
+  <div class="scroll" style="margin-top:28px;max-width:720px"><table id="btab"><thead><tr><th>年度</th><th>預算</th><th>已使用</th><th>剩餘</th><th>扣款時機</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section data-v="m-budget" style="margin-top:44px">
   <h2>收支紀錄</h2>
   <p class="mute">所有請領、進貨與盤點調整，依年度篩選。</p>
   <div class="tools">
@@ -168,21 +201,6 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
   <p class="mute" id="lmore"></p>
 </section>
 
-<section data-v="budget">
-  <h2>預算設定</h2>
-  <p class="mute" id="bnote">輸入年度編列預算，並選擇哪一種紀錄要扣預算。</p>
-  <form id="bform" style="display:grid;gap:14px;max-width:520px;margin-top:16px">
-    <label>年度<input name="year" type="number" min="2020" max="2100" required class="n"></label>
-    <label>年度預算（NT$）<input name="amount" type="number" min="0" step="1" required class="n"></label>
-    <fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 14px"><legend class="mute">預算扣款時機</legend>
-      <label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="radio" name="basis" value="out" checked style="width:20px;min-height:20px"> 同仁請領時扣預算（以單價 × 數量計）</label>
-      <label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="radio" name="basis" value="in" style="width:20px;min-height:20px"> 進貨／新品上架時扣預算</label>
-    </fieldset>
-    <label>備註<input name="note" placeholder="例：含 ITF 旅展與小小空服營公關品"></label>
-    <div><button class="pri" type="submit">儲存預算</button></div>
-  </form>
-  <div class="scroll" style="margin-top:28px;max-width:720px"><table id="btab"><thead><tr><th>年度</th><th>預算</th><th>已使用</th><th>剩餘</th><th>扣款時機</th></tr></thead><tbody></tbody></table></div>
-</section>
 </main>
 
 <style>
@@ -259,7 +277,7 @@ function renderHead(){
   S.budgets.forEach((v,k)=>ys.add(k));S.txns.forEach(t=>t.date&&ys.add(t.date.slice(0,4)));
   $('#year').innerHTML=[...ys].sort().reverse().map(y=>`<option value="${esc(y)}"${y===S.year?' selected':''}>${esc(y)} 年</option>`).join('');
   const u=usage(S.year);const m=$('#meter');
-  if(!u.b){m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算</div><div class="big n">尚未設定</div><div class="row"><span>已${u.basis==='out'?'請領':'進貨'}金額 ${money(u.used)}</span><a href="#budget" style="color:#fff">前往設定 →</a></div>`}
+  if(!u.b){m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算</div><div class="big n">尚未設定</div><div class="row"><span>已${u.basis==='out'?'請領':'進貨'}金額 ${money(u.used)}</span><a href="#m-budget" style="color:#fff">前往設定 →</a></div>`}
   else{const left=u.amt-u.used;const pct=u.amt?Math.min(100,u.used/u.amt*100):100;
     m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:#F47A45':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
   const act=active();let pcs=0,val=0,low=0;
@@ -293,7 +311,7 @@ function renderPick(){
 /* ---------- 庫存 ---------- */
 function renderStock(){
   $('#stocktools').style.display=S.canEdit?'flex':'none';
-  $('#stocknote').textContent=S.canEdit?'新品上架、進貨補貨、盤點調整都在這裡。':'目前為檢視模式：新增品項、補貨與盤點請先按上方「管理者登入」。';
+  $('#stocknote').textContent=S.canEdit?'按「一次盤點全部」填實際數量，或在個別品項按「進貨」「盤點」「編輯」。':'';document.querySelectorAll('.adm').forEach(e=>e.style.display=S.canEdit?'':'none');$('#needlogin').classList.toggle('on',!!S.isManage&&!S.canEdit);
   const showA=$('#arch').checked;
   const base=[...S.items.entries()].filter(([,i])=>showA||!i.archived);
   const cc=new Map();base.forEach(([,i])=>{const k=i.cat||'未分類';cc.set(k,(cc.get(k)||0)+1)});
@@ -505,17 +523,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.view){ls.view=d.view;saveLS();applyView()}else if(d.pick)openPick(d.pick);else if(d.c!==undefined){S.cat=d.c;renderPick()}else if(d.sc!==undefined){S.scat=d.sc;renderStock()}else if(d.in)openIn(d.in);else if(d.cnt)openCount(d.cnt);else if(d.ed)openEdit(d.ed);else if(d.del)openDel(d.del)});
 $('#q').oninput=renderPick;$('#arch').onchange=renderStock;$('#sq').oninput=renderStock;['#fm','#ft'].forEach(s=>$(s).onchange=renderLedger);$('#fp').oninput=renderLedger;
 $('#year').onchange=e=>{S.year=e.target.value;renderAll()};
-$('#bNew').onclick=openNew;$('#bCntAll').onclick=openCountAll;$('#bPh').onclick=openPhotos;$('#bImp').onclick=openImport;$('#bAdm').onclick=openLogin;
+$('#bNew').onclick=openNew;$('#bCntAll').onclick=openCountAll;$('#bPh').onclick=openPhotos;$('#bImp').onclick=openImport;$('#bAdm').onclick=openLogin;$('#bLogin2').onclick=openLogin;
 $('#bRef').onclick=()=>{load();toast('已重新整理')};
 $('#bform').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const y=String(Math.floor(+f.year.value));const amt=+f.amount.value;
   if(!/^\d{4}$/.test(y)||!(amt>=0))return toast('請確認年度與金額');
   const btn=f.querySelector('[type=submit]');btn.disabled=true;
   try{await post('budget',{year:y,amount:amt,basis:f.basis.value,note:f.note.value.trim()});S.year=y;f.amount.blur();renderAll();toast(`${y} 年度預算已儲存`)}catch(err){toast(errMsg(err))}finally{btn.disabled=false}});
 
-const VIEWS=['pick','stock','ledger','budget'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'pick';
+const VIEWS=['pick','m-budget','m-import','m-count'];const LEGACY={stock:'m-count',ledger:'m-budget',budget:'m-budget',manage:'m-budget'};
+function route(){let v=location.hash.slice(1);v=LEGACY[v]||v;if(!VIEWS.includes(v))v='pick';const m=v!=='pick';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.top===(m?'manage':'pick')));
+  document.querySelectorAll('#subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
+  $('#subnav').classList.toggle('on',m);$('#needlogin').classList.toggle('on',m&&!S.canEdit);S.isManage=m}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('#lowlist details[data-cat]')){d.open?S.lowOpen.add(d.dataset.cat):S.lowOpen.delete(d.dataset.cat)}},true);
 function applyView(){const dense=ls.view!=='big';$('#grid').classList.toggle('dense',dense);document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.view==='dense')===dense)))}
 addEventListener('hashchange',route);route();applyView();renderAll();
