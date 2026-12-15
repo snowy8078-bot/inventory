@@ -403,21 +403,81 @@ function loadX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window
 function normMonth(v){if(v===''||v==null)return thisMonth();if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)}
   const m=String(v).match(/(\d{4})\D*(\d{1,2})/);return m?m[1]+'-'+pad(m[2]):thisMonth()}
 const pick=(r,keys)=>{for(const k of Object.keys(r)){const kk=k.replace(/\s/g,'').toLowerCase();if(keys.some(x=>kk.includes(x)))return r[k]}return ''};
+function loadZip(){return new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>rej('無法載入圖片解析程式');document.head.appendChild(s)})}
+/* 讀出 xlsx 第一個工作表裡的圖片，回傳 Map(列號0起算 → Blob)；支援「浮動圖片」與 Excel 365「放在儲存格內」兩種 */
+async function xlsxImages(buf){
+  const out=new Map();
+  try{
+    const JSZip=await loadZip();const z=await JSZip.loadAsync(buf);
+    const P=new DOMParser();const xml=async f=>{const e=z.file(f);return e?P.parseFromString(await e.async('text'),'application/xml'):null};
+    const all=(d,tag)=>d?[...d.getElementsByTagName('*')].filter(e=>e.localName===tag):[];
+    const rid=e=>e.getAttribute('r:id')||e.getAttribute('r:embed')||[...e.attributes].find(a=>/}?(id|embed)$/.test(a.name)&&a.name.includes(':'))?.value;
+    const rels=async f=>{const m=new Map();all(await xml(f),'Relationship').forEach(r=>m.set(r.getAttribute('Id'),r.getAttribute('Target')));return m};
+    const join=(base,t)=>{if(t.startsWith('/'))return t.slice(1);const a=base.split('/');a.pop();for(const x of t.split('/')){if(x==='..')a.pop();else if(x!=='.')a.push(x)}return a.join('/')};
+    const mime=f=>/\.png$/i.test(f)?'image/png':/\.gif$/i.test(f)?'image/gif':/\.(bmp)$/i.test(f)?'image/bmp':'image/jpeg';
+    const blob=async f=>{const e=z.file(f);if(!e||/\.(emf|wmf)$/i.test(f))return null;return new Blob([await e.async('uint8array')],{type:mime(f)})};
+    // 第一個工作表路徑
+    const wbRels=await rels('xl/_rels/workbook.xml.rels');const firstSheet=all(await xml('xl/workbook.xml'),'sheet')[0];
+    const sheetPath=firstSheet?join('xl/workbook.xml',wbRels.get(rid(firstSheet))||'worksheets/sheet1.xml'):'xl/worksheets/sheet1.xml';
+    const sheetDoc=await xml(sheetPath);if(!sheetDoc)return out;
+    const sRelsPath=sheetPath.replace(/([^/]+)$/,'_rels/$1.rels');const sRels=await rels(sRelsPath);
+    // A. 浮動圖片（插入 → 圖片）
+    for(const dr of all(sheetDoc,'drawing')){
+      const dPath=join(sheetPath,sRels.get(rid(dr))||'');const dDoc=await xml(dPath);if(!dDoc)continue;
+      const dRels=await rels(dPath.replace(/([^/]+)$/,'_rels/$1.rels'));
+      for(const an of [...all(dDoc,'twoCellAnchor'),...all(dDoc,'oneCellAnchor'),...all(dDoc,'absoluteAnchor')]){
+        const bl=all(an,'blip')[0];if(!bl)continue;
+        const from=all(an,'from')[0];if(!from)continue;
+        const rowEl=all(from,'row')[0];let row=rowEl?+rowEl.textContent:NaN;
+        const offEl=all(from,'rowOff')[0];if(offEl&&+offEl.textContent>120000)row+=0; // 圖片從該列開始
+        const to=all(an,'to')[0];const toRow=to&&all(to,'row')[0]?+all(to,'row')[0].textContent:row;
+        const target=dRels.get(rid(bl));if(!target||!Number.isFinite(row))continue;
+        const b=await blob(join(dPath,target));if(!b)continue;
+        const key=out.has(row)&&toRow>row?toRow:row;if(!out.has(key))out.set(key,b);
+      }
+    }
+    // B. Excel 365「放在儲存格內」的圖片（儲存格有 vm 屬性）
+    const rvRel=await xml('xl/richData/richValueRel.xml');
+    if(rvRel){
+      const relTargets=await rels('xl/richData/_rels/richValueRel.xml.rels');
+      const relList=all(rvRel,'rel').map(r=>relTargets.get(rid(r)));
+      const rvs=all(await xml('xl/richData/rdrichvalue.xml'),'rv').map(rv=>{const v=all(rv,'v')[0];return v?+v.textContent:NaN});
+      // metadata：valueMetadata 的第 n 個 bk → futureMetadata 的 rvb i
+      const md=await xml('xl/metadata.xml');let vmMap=null;
+      if(md){const fm=all(md,'futureMetadata').find(f=>f.getAttribute('name')==='XLRICHVALUE');const rvb=fm?all(fm,'rvb').map(e=>+e.getAttribute('i')):[];
+        const vmd=all(md,'valueMetadata')[0];if(vmd){vmMap=all(vmd,'bk').map(bk=>{const rc=all(bk,'rc')[0];const v=rc?+rc.getAttribute('v'):0;return rvb.length?rvb[v]:v})}}
+      for(const c of all(sheetDoc,'c')){const vm=c.getAttribute('vm');if(!vm)continue;
+        const m=(c.getAttribute('r')||'').match(/\d+$/);if(!m)continue;const row=+m[0]-1;
+        const rvIdx=vmMap?vmMap[+vm-1]:+vm-1;const relIdx=rvs[rvIdx];const t=relList[relIdx];if(!t)continue;
+        const b=await blob(join('xl/richData/richValueRel.xml',t));if(b&&!out.has(row))out.set(row,b)}
+    }
+  }catch(e){console.warn('讀取 Excel 圖片失敗',e)}
+  return out;
+}
 let pending=[];
 function openImport(){openDlg('批次上傳新品',`
   <p style="margin:0;font-size:15px">上傳 Excel（.xlsx）或 CSV，第一列為欄位名稱：<b>料號、品名、分類、單價、數量、上架月份、備註、下架</b>（品名必填，其他選填）。料號或品名與現有品項相同時，會當作「補貨」加到原品項。</p>
+  <p class="mute" style="margin:0">想一起匯入照片：在 Excel 每一列旁邊貼上該品項的圖片（插入→圖片，或「放在儲存格內」都可以），圖片要放在同一列。新品會自動帶入照片；已有照片的品項不會被覆蓋。</p>
   <label>選擇檔案<input type="file" id="impf" accept=".xlsx,.xls,.csv"></label>
   <div id="impv"></div>`,async()=>{
   if(!pending.length)throw '請先選擇檔案';
-  const msg=await post('import',{rows:pending.map(({match,...p})=>p)});pending=[];toast(msg||'匯入完成')},'確認匯入');
+  const rows=pending.slice();
+  const msg=await post('import',{rows:rows.map(({match,photo,thumb,...p})=>p)});pending=[];
+  const withPh=rows.filter(p=>p.photo);let ok=0,fail=0,skip=0;
+  for(let i=0;i<withPh.length;i++){const p=withPh[i];net(`上傳照片 ${i+1}／${withPh.length}…`);
+    const ent=[...S.items].find(([,it])=>p.code&&String(it.code)===p.code)||[...S.items].find(([,it])=>String(it.name).trim()===p.name&&!it.archived)||[...S.items].find(([,it])=>String(it.name).trim()===p.name);
+    if(!ent){fail++;continue}const [id,it]=ent;if(it.img){skip++;continue}
+    try{await post('editItem',{id,item:{name:it.name,code:it.code||'',cat:it.cat||'',month:it.month||'',price:+it.price||0,lowAt:lowAt(it),note:it.note||'',archived:!!it.archived},photo:await photoData(p.photo)});ok++}catch(e){console.warn(e);fail++}}
+  net('');rows.forEach(p=>p.thumb&&URL.revokeObjectURL(p.thumb));
+  toast((msg||'匯入完成')+(withPh.length?`・照片 ${ok} 張${skip?`（${skip} 項已有照片未覆蓋）`:''}${fail?`・${fail} 張失敗`:''}`:''))},'確認匯入');
   pending=[];
   $('#impf').onchange=async e=>{const file=e.target.files[0];const v=$('#impv');if(!file)return;v.textContent='讀取中…';
-    try{const X=await loadX();const wb=X.read(await file.arrayBuffer(),{codepage:65001});const ws=wb.Sheets[wb.SheetNames[0]];const raw=X.utils.sheet_to_json(ws,{defval:''});
+    try{const X=await loadX();const buf=await file.arrayBuffer();const wb=X.read(buf,{codepage:65001});const ws=wb.Sheets[wb.SheetNames[0]];const raw=X.utils.sheet_to_json(ws,{defval:''});const imgs=/\.xlsx$/i.test(file.name)?await xlsxImages(buf):new Map();
       const byName=new Map([...S.items].filter(([,i])=>!i.archived).map(([id,i])=>[String(i.name).trim(),id]));const byCode=new Map([...S.items].filter(([,i])=>i.code).map(([id,i])=>[String(i.code),id]));
-      pending=raw.map(r=>({code:String(pick(r,['料號','itemcode','code'])).trim(),archived:/^(是|y|yes|true|1|v)$/i.test(String(pick(r,['下架'])).trim()),name:String(pick(r,['品名','名稱','name','品項'])).trim(),cat:String(pick(r,['分類','類別','category'])).trim(),price:+String(pick(r,['單價','價格','price','金額'])).replace(/[^\d.]/g,'')||0,qty:Math.max(0,Math.floor(+String(pick(r,['數量','qty','庫存','進貨'])).replace(/[^\d.-]/g,'')||0)),month:normMonth(pick(r,['月份','上架','month'])),note:String(pick(r,['備註','note','說明'])).trim()})).filter(p=>p.name&&!/^範例/.test(p.name));
+      pending=raw.map(r=>({photo:imgs.get(r.__rowNum__)||null,code:String(pick(r,['料號','itemcode','code'])).trim(),archived:/^(是|y|yes|true|1|v)$/i.test(String(pick(r,['下架'])).trim()),name:String(pick(r,['品名','名稱','name','品項'])).trim(),cat:String(pick(r,['分類','類別','category'])).trim(),price:+String(pick(r,['單價','價格','price','金額'])).replace(/[^\d.]/g,'')||0,qty:Math.max(0,Math.floor(+String(pick(r,['數量','qty','庫存','進貨'])).replace(/[^\d.-]/g,'')||0)),month:normMonth(pick(r,['月份','上架','month'])),note:String(pick(r,['備註','note','說明'])).trim()})).filter(p=>p.name&&!/^範例/.test(p.name));
       pending.forEach(p=>{p.match=(p.code&&byCode.get(p.code))||byName.get(p.name)||'';if(p.match&&!p.price)p.price=+S.items.get(p.match).price||0});
       if(!pending.length){v.innerHTML='<p class="err">找不到「品名」欄位或資料是空的，請對照範本欄位。</p>';return}
-      v.innerHTML=`<div class="scroll" style="max-height:40vh;overflow:auto"><table><thead><tr><th>狀態</th><th>料號</th><th>品名</th><th>單價</th><th>數量</th><th>月份</th></tr></thead><tbody>${pending.map(p=>`<tr><td><span class="tag ${p.match?'low':''}">${p.match?'補貨':p.archived?'新品・下架':'新品'}</span></td><td class="n">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="n">${money(p.price)}</td><td class="n">${num(p.qty)}</td><td class="n">${esc(p.month)}</td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin:6px 0 0">共 ${pending.length} 筆，總金額 ${money(pending.reduce((s,p)=>s+p.qty*p.price,0))}</p>`;
+      v.innerHTML=`<div class="scroll" style="max-height:40vh;overflow:auto"><table><thead><tr><th>照片</th><th>狀態</th><th>料號</th><th>品名</th><th>單價</th><th>數量</th><th>月份</th></tr></thead><tbody>${pending.map(p=>{if(p.photo&&!p.thumb)p.thumb=URL.createObjectURL(p.photo);return p}).map(p=>`<tr><td>${p.thumb?`<img src="${p.thumb}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px;display:block">`:'<span class="mute">—</span>'}</td><td><span class="tag ${p.match?'low':''}">${p.match?'補貨':p.archived?'新品・下架':'新品'}</span></td><td class="n">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="n">${money(p.price)}</td><td class="n">${num(p.qty)}</td><td class="n">${esc(p.month)}</td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin:6px 0 0">共 ${pending.length} 筆${pending.some(p=>p.photo)?`（${pending.filter(p=>p.photo).length} 筆有照片）`:''}，總金額 ${money(pending.reduce((s,p)=>s+p.qty*p.price,0))}</p>`;
     }catch(err){v.innerHTML=`<p class="err">${esc(errMsg(err))}</p>`}};
 }
 
