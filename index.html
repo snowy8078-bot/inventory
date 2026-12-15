@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>公關品庫存與預算</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500&family=Noto+Serif+TC:wght@500;700;900&family=Inter:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#17141f);--ink:light-dark(#111111,#fff6e6);--mute:light-dark(#5a5560,#c9c2d2);--line:light-dark(#e6d9c6,#3a3446);--card:light-dark(#ffffff,#221d2c);--g:light-dark(#2f6bff,#6f97ff);--dg:#ffd23f;--o:#ff5fa2;--y:#ff5fa2;--gr:#2ec4b6;--bad:light-dark(#d81b60,#ff8fbf);--px:light-dark(#111111,#000000)}
+:root{color-scheme:light dark;--bg:light-dark(#f5f2ec,#121110);--ink:light-dark(#111111,#f2eee6);--mute:light-dark(#6d675f,#a8a198);--line:light-dark(#d9d2c6,#34312c);--card:light-dark(#fbfaf7,#1a1917);--g:light-dark(#111111,#f2eee6);--dg:light-dark(#f5f2ec,#121110);--o:light-dark(#b3001b,#ff5a6e);--y:light-dark(#b3001b,#ff5a6e);--gr:light-dark(#e9e3d8,#24221f);--bad:light-dark(#b3001b,#ff5a6e);--px:light-dark(#111111,#f2eee6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Inter",system-ui,sans-serif;overflow-x:clip}
@@ -26,45 +26,47 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;
 <body>
 
 <style>
-header{background:var(--dg);color:#fff;border-bottom:6px solid var(--o)}header .wrap{position:relative}
-#bBak{position:absolute;top:12px;right:20px;min-height:38px;padding:0 14px;font-size:14px;background:#ffffff14;color:#fff;border-color:#ffffff40}
-@media(max-width:760px){header h1{padding-inline-end:84px}#bBak{right:16px;padding:0 10px}#bBak .bk{display:none}}
-header .wrap{padding-top:26px;padding-bottom:26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
-header h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 6px;font-weight:700}
-header .sub{color:#3b3b3b;margin:0;font-size:15px}
-.yr{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
-.yr select,.yr button{width:auto;background:#ffffff14;color:#fff;border-color:#ffffff40}
-.yr select option{color:#111}
-.meter .big{font-size:clamp(30px,5vw,48px);font-weight:700;line-height:1.05}
-.meter .lab{color:#3b3b3b;font-size:14px}
-.bar{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden;margin:12px 0 8px}
-.bar i{display:block;height:100%;background:var(--y);width:0;transition:width .4s}
-.meter .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:#fff}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gr);border-top:1px solid var(--gr)}
-.kpis div{background:var(--dg);padding:14px 20px}.kpis b{display:block;font-size:24px;line-height:1.1}.kpis span{font-size:13px;color:#3b3b3b}
-.kpis .warn b{color:#F47A45}
-#net{display:none;background:#8fe3d9;color:#111111;padding:8px 20px;font-size:14px}
-@media(max-width:760px){header .wrap{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--ink)}
+.mast{padding-top:20px}
+.mtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.kick{margin:0 0 4px;font:italic 400 15px/1.2 "Playfair Display",serif;color:var(--mute)}
+header h1{margin:0;font-size:clamp(30px,5.2vw,58px);line-height:1;font-weight:900;letter-spacing:-.01em}
+.util{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.util select,.util button{width:auto;min-height:38px;font-size:14px;padding:0 12px}
+.band{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:28px;padding:16px 0;align-items:end}
+.meter .lab{font-size:13px;color:var(--mute)}
+.meter .big{font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:500}
+.bar{height:3px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:var(--o);width:0;transition:width .4s}
+.meter .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.meter .row a{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis div{padding:0 16px;border-left:1px solid var(--line)}.kpis b{display:block;font-size:clamp(20px,2.4vw,30px);line-height:1.1;font-weight:500;white-space:nowrap}.kpis span{font-size:12.5px;color:var(--mute)}
+.kpis .warn b{color:var(--o)}
+.modes{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+.modes a{min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--ink);font-size:clamp(20px,2.6vw,28px);font-weight:900;transition:background .15s,color .15s}
+.modes a+a{border-left:1px solid var(--ink)}
+.modes a em{font:italic 400 14px "Playfair Display",serif;color:var(--mute)}
+.modes a[aria-current]{background:var(--ink);color:var(--bg)}.modes a[aria-current] em{color:var(--bg);opacity:.75}
+.modes a:not([aria-current]):hover{background:var(--gr)}
+#net{display:none;background:var(--o);color:#fff;padding:8px 20px;font-size:14px}
+@media(max-width:760px){.mast{padding-top:14px}.mtop{padding-bottom:10px}.util select,.util button{min-height:34px;font-size:13px;padding:0 9px}.util .bk{display:none}
+.band{grid-template-columns:1fr;gap:12px;padding:12px 0}.kpis div{padding:0 8px}.kpis div:first-child{padding-left:0;border-left:0}.kpis b{font-size:14px}.kpis span{font-size:11px}
+.modes a{min-height:62px;font-size:20px}}
 </style>
 <header>
-  <div class="wrap">
-    <button type="button" id="bBak" title="下載所有品項、紀錄與預算的 Excel 備份">⤓ <span class="bk">資料</span>備份</button>
-    <div>
-      <h1>公關品庫存與預算</h1>
-      <p class="sub">社群組公關品請領登記・庫存自動加減・年度預算記帳</p>
-      <div class="yr"><label for="year" style="font-size:14px;color:#3b3b3b">檢視年度</label><select id="year" class="n"></select><button type="button" id="bAdm">管理者登入</button><button type="button" id="bRef" aria-label="重新整理">↻ 重新整理</button></div>
+  <div class="wrap mast">
+    <div class="mtop">
+      <div><p class="kick">The Social Team Edit — PR Gifts</p><h1>公關品庫存與預算</h1></div>
+      <div class="util"><select id="year" class="n" aria-label="檢視年度"></select><button type="button" id="bAdm">管理者登入</button><button type="button" id="bRef" aria-label="重新整理">↻ 重新整理</button><button type="button" id="bBak" title="下載所有品項、紀錄與預算的 Excel 備份">⤓ <span class="bk">資料</span>備份</button></div>
     </div>
-    <div class="meter" id="meter"><div class="lab">年度預算</div><div class="big n">—</div></div>
+    <div class="band"><div class="meter" id="meter"><div class="lab">年度預算</div><div class="big n">—</div></div><div class="kpis n" id="kpis"></div></div>
+    <nav class="modes"><a href="#pick" data-top="pick">我要請領<em>Request</em></a><a href="#m-import" data-top="manage">我要管理<em>Manage</em></a></nav>
   </div>
-  <div class="kpis n" id="kpis"></div>
 </header>
 <div id="net"></div>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;padding:14px 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
-nav a[aria-current]{color:var(--ink);border-color:var(--o)}
 main{padding:24px 0 60px}
 .subnav{display:none;gap:8px;padding:18px 0 22px;flex-wrap:wrap}.subnav.on{display:flex}
 .subnav a{min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:20px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500}
@@ -112,9 +114,6 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .feed{list-style:none;padding:0;margin:8px 0 0}
 .acc{border-bottom:1px solid var(--line)}.acc summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700}.acc summary::-webkit-details-marker{display:none}.acc summary .mute{font-weight:400;margin-inline-start:auto}.acc summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px 4px;transition:transform .2s}.acc[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}.acc .feed{margin:0 0 8px;padding-inline-start:12px}.acc .feed li:last-child{border-bottom:0}
 </style>
-<nav><div class="wrap">
-  <a href="#pick" data-top="pick">我要請領</a><a href="#m-import" data-top="manage">我要管理</a>
-</div></nav>
 
 <main class="wrap">
 <div class="subnav" id="subnav"><a href="#m-import">新增品項</a><a href="#m-count">盤點</a><a href="#m-budget">預算</a></div>
@@ -197,7 +196,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
   </div>
   <div class="sum n" id="lsum"></div>
   <div class="two" style="margin-top:0">
-    <div><h3 style="margin:0">每月金額</h3><div class="legend"><span><i style="background:var(--o)"></i>請領</span><span><i style="background:#8fe3d9"></i>進貨</span></div><div class="mrows n" id="months"></div></div>
+    <div><h3 style="margin:0">每月金額</h3><div class="legend"><span><i style="background:var(--o)"></i>請領</span><span><i style="background:var(--ink)"></i>進貨</span></div><div class="mrows n" id="months"></div></div>
     <div><h3 style="margin:0">同仁請領金額</h3><div class="mrows n" id="people"></div></div>
   </div>
   <div class="scroll" style="margin-top:28px"><table class="stack" id="ltab"><thead><tr><th>日期</th><th>類型</th><th>品名</th><th>數量</th><th>單價</th><th>金額</th><th>人員</th><th>用途／備註</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -224,46 +223,47 @@ dialog.wide{width:min(760px,96vw)}
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
 <div id="toast" role="status"></div>
 
-<style id="memphis">
-h1,h2,h3{font-family:"Noto Sans TC",sans-serif;font-weight:900;letter-spacing:.01em}
-.n,.kpis b,.meter .big{font-family:"Bungee","Noto Sans TC",sans-serif;font-weight:400;letter-spacing:.01em}
-.meter .big{font-size:clamp(26px,4.2vw,42px)}.kpis b{font-size:21px}
-body{background-image:radial-gradient(light-dark(#f1e4cf,#241f2e) 1.6px,transparent 1.8px);background-size:22px 22px}
-header{background-color:#ffd23f;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%221240%22%20height%3D%22200%22%20viewBox%3D%220%200%201240%20200%22%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23111%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%20%3Cpath%20d%3D%22M470%2040%20q15%20-18%2030%200%20t30%200%20t30%200%20t30%200%22/%3E%20%3Ccircle%20cx%3D%22640%22%20cy%3D%22120%22%20r%3D%2222%22/%3E%20%3Cpath%20d%3D%22M520%20160%20l18%20-22%20l18%2022%20l18%20-22%20l18%2022%22%20stroke%3D%22%232f6bff%22/%3E%20%3C/g%3E%20%3Cpolygon%20points%3D%22585%2C70%20615%2C70%20600%2C44%22%20fill%3D%22%232ec4b6%22%20stroke%3D%22%23111%22%20stroke-width%3D%225%22%20stroke-linejoin%3D%22round%22/%3E%20%3Crect%20x%3D%22676%22%20y%3D%2234%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22%23ff5fa2%22%20stroke%3D%22%23111%22%20stroke-width%3D%225%22%20transform%3D%22rotate%2818%20687%2045%29%22/%3E%20%3Ccircle%20cx%3D%22490%22%20cy%3D%22110%22%20r%3D%2211%22%20fill%3D%22%232f6bff%22%20stroke%3D%22%23111%22%20stroke-width%3D%225%22/%3E%20%3Cg%20fill%3D%22%23111%22%3E%3Ccircle%20cx%3D%22560%22%20cy%3D%22100%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%22574%22%20cy%3D%22100%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%22560%22%20cy%3D%22114%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%22574%22%20cy%3D%22114%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%22560%22%20cy%3D%22128%22%20r%3D%223.5%22/%3E%3Ccircle%20cx%3D%22574%22%20cy%3D%22128%22%20r%3D%223.5%22/%3E%3C/g%3E%20%3Cpath%20d%3D%22M1160%20170%20q12%20-14%2024%200%20t24%200%22%20fill%3D%22none%22%20stroke%3D%22%23ff5fa2%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%20%3Ccircle%20cx%3D%2224%22%20cy%3D%22176%22%20r%3D%229%22%20fill%3D%22%232ec4b6%22%20stroke%3D%22%23111%22%20stroke-width%3D%224%22/%3E%20%3C/svg%3E"),radial-gradient(#f5bf1a 2px,transparent 2.3px);background-size:1240px 200px,18px 18px;background-position:center top,0 0;background-repeat:no-repeat,repeat;color:#111;border-bottom:5px solid #111}
-header h1{text-shadow:4px 4px 0 #ff5fa2;color:#111}
-header .sub,.meter .lab,.meter .row,header a{color:#111!important}
-.kpis{background:#111;border-top:5px solid #111;gap:5px}
-.kpis div{background:#2f6bff;color:#fff}.kpis div:nth-child(2){background:#2ec4b6;color:#111}.kpis div:nth-child(3){background:#ff5fa2;color:#111}.kpis div:nth-child(4){background:#fff8ec;color:#111}
-.kpis span{color:inherit!important;opacity:.85}.kpis .warn b{color:#d81b60}
-.bar{border-radius:20px;height:18px;background:#fff;border:3px solid #111}.bar i{background:#ff5fa2;border-right:3px solid #111}
-button:not(.card),.btn,select,.subnav a,.chips button{border:2.5px solid var(--px)!important;box-shadow:3px 3px 0 var(--px);border-radius:999px!important;font-weight:700;transition:transform .08s,box-shadow .08s}
-button:not(.card):active:not(:disabled),.btn:active,.subnav a:active,.chips button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--px)}
-select{border-radius:12px!important}
-input,textarea{border:2.5px solid var(--px)!important;border-radius:12px!important}
-.seg{border:2.5px solid var(--px);border-radius:999px;box-shadow:3px 3px 0 var(--px);overflow:hidden}.seg button{border:0!important;box-shadow:none;border-radius:0!important}
-.seg button[aria-pressed=true]{background:#2ec4b6;color:#111}
-.yr select,.yr button,#bBak{background:#fff!important;color:#111!important;border-color:#111!important}
-button.pri{background:var(--g);color:#fff}button.o{background:#ff5fa2;color:#111}
-.chips button[aria-pressed=true],.subnav a[aria-current]{background:#2f6bff;color:#fff;border-color:#111}
-nav{border-bottom:3px solid var(--px)}nav a{font-weight:800}nav a[aria-current]{border-bottom:6px solid #ff5fa2}
-.card{border:3px solid var(--px)!important;border-radius:16px!important;box-shadow:6px 6px 0 #ff5fa2;transition:transform .12s,box-shadow .12s}
-.card:nth-child(3n+2){box-shadow:6px 6px 0 #2ec4b6}.card:nth-child(3n){box-shadow:6px 6px 0 #2f6bff}
-.card:hover:not(:disabled){transform:translate(-2px,-3px) rotate(-1deg)}
-.card .ph{border-bottom:3px solid var(--px)}.ph{background:#ffd23f;color:#111}
-.grid{gap:18px}.grid.dense{gap:14px}
-.tag,.tt{border-radius:999px;border:2px solid var(--px);font-weight:700;color:#111}
-.tag{background:#8fe3d9}.tag.zero{background:#ff5fa2}
-.tt.out{background:#ff5fa2}.tt.in{background:#2f6bff;color:#fff}.tt.adj{background:#ffd23f}
-.steps li,.needlogin,.empty{border:3px solid var(--px)!important;border-radius:18px!important;box-shadow:6px 6px 0 #2ec4b6}
-.steps li:nth-child(2){box-shadow:6px 6px 0 #ff5fa2}.steps li:nth-child(3){box-shadow:6px 6px 0 #2f6bff}
-.steps li::before{border-radius:50%;background:#ffd23f;color:#111;border:3px solid var(--px);font-family:"Bungee",sans-serif;font-weight:400}
-dialog{border:3px solid var(--px)!important;border-radius:20px!important;box-shadow:8px 8px 0 #ff5fa2}
-.sum div{border-top:5px solid #2ec4b6}.sum div.hot{border-color:#ff5fa2}
-.mr .t i{border-radius:999px}.mr .t i.o{background:#ff5fa2}.mr .t i.g{background:#2ec4b6}
-.acc summary{font-weight:800}
-#toast{border-radius:999px;border:3px solid #111;box-shadow:4px 4px 0 #ff5fa2;background:#111;color:#ffd23f}
-@media(max-width:760px){header{background-image:radial-gradient(#f5bf1a 2px,transparent 2.3px);background-size:18px 18px}}
-@media (prefers-reduced-motion:reduce){.card:hover:not(:disabled){transform:none}}
+<style id="editorial">
+h1,h2,h3,.modes a,.acc summary,.card .nm,.steps li b,dialog h3{font-family:"Noto Serif TC","Playfair Display",serif}
+.n,.kpis b,.meter .big{font-family:"Playfair Display","Noto Serif TC",serif;font-variant-numeric:lining-nums tabular-nums}
+main{padding-top:36px!important}
+h2{font-size:clamp(26px,3vw,34px);font-weight:900;letter-spacing:-.01em;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:10px}
+h3{font-weight:700}
+button,.btn,select{border-radius:0!important;border:1px solid var(--ink)!important;background:transparent;color:var(--ink);box-shadow:none;font-weight:500;letter-spacing:.02em}
+button:hover:not(:disabled):not(.card),.btn:hover{background:var(--ink);color:var(--bg)}
+button.pri{background:var(--ink);color:var(--bg)}button.o{background:var(--o);border-color:var(--o)!important;color:#fff}
+input,textarea{border-radius:0!important;border:1px solid var(--line)!important;background:var(--card)}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)!important}
+.chips{gap:4px 18px}.chips button,.subnav a,.seg button{border:0!important;background:none!important;color:var(--mute);border-radius:0!important;padding:0 2px;min-height:38px;font-size:15px;border-bottom:2px solid transparent!important;box-shadow:none}
+.chips button[aria-pressed=true],.subnav a[aria-current],.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)!important;font-weight:700}
+.chips button:hover,.subnav a:hover,.seg button:hover{color:var(--ink)!important;background:none!important}
+.subnav{gap:4px 22px;border-bottom:1px solid var(--line);padding:6px 0 0;margin-bottom:26px}.subnav a{font-family:"Noto Serif TC",serif;font-size:17px;padding-bottom:6px}
+.seg{border:0;gap:14px}
+.grid{gap:28px 20px}.grid.dense{gap:22px 14px}
+.card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible}
+.card .ph{border:1px solid var(--line);transition:border-color .2s}.card:hover:not(:disabled) .ph{border-color:var(--ink)}
+.card .ph img{transition:transform .35s}.card:hover:not(:disabled) .ph img{transform:scale(1.04)}
+.ph{background:var(--gr);color:var(--ink);font-family:"Noto Serif TC",serif}
+.card .b,.grid.dense .card .b{padding:10px 0 0}
+.card .nm{font-weight:700}.grid.dense .nm{font-size:14px}
+.card .ft span:first-child{font:italic 500 15px "Playfair Display",serif}
+.tag{background:none!important;border:0;border-radius:0;padding:0!important;color:var(--mute)!important;font-size:12.5px;font-weight:500;letter-spacing:.02em}
+.tag.zero{color:var(--o)!important}
+.tt{border-radius:0;background:none!important;padding:0;font-weight:700;color:var(--ink)!important}.tt.out{color:var(--o)!important}.tt.adj{color:var(--mute)!important}
+.steps{gap:0;border-top:1px solid var(--ink)}
+.steps li{border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none;padding:22px 0;grid-template-columns:64px minmax(0,1fr)}
+.steps li::before{width:auto;height:auto;background:none;color:var(--o);border:0;font:italic 500 44px/1 "Playfair Display",serif;box-shadow:none;place-items:start}
+.steps li b{font-size:20px}
+.needlogin,.empty{border-radius:0!important;border:1px solid var(--ink)!important;background:var(--card);box-shadow:none}
+dialog{border-radius:0!important;border:1px solid var(--ink)!important;box-shadow:0 30px 80px #0004}
+.sum div{border-top:1px solid var(--ink)}.sum div.hot{border-top:3px solid var(--o)}
+.sum b{font-family:"Playfair Display",serif;font-weight:500}
+.mr .t i{border-radius:0;height:6px}.mr .t i.o{background:var(--o)}.mr .t i.g{background:var(--ink)}
+.legend i{border-radius:0}
+.acc summary{font-size:17px}.acc{border-bottom:1px solid var(--line)}
+.feed li{font-size:15px}
+#toast{border-radius:0;background:var(--ink);color:var(--bg);border:0}
+@media (prefers-reduced-motion:reduce){.card:hover .ph img{transform:none}}
 </style>
 <script>
 {
@@ -321,9 +321,9 @@ function renderHead(){
   S.budgets.forEach((v,k)=>ys.add(k));S.txns.forEach(t=>t.date&&ys.add(t.date.slice(0,4)));
   $('#year').innerHTML=[...ys].sort().reverse().map(y=>`<option value="${esc(y)}"${y===S.year?' selected':''}>${esc(y)} 年</option>`).join('');
   const u=usage(S.year);const m=$('#meter');
-  if(!u.b){m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算</div><div class="big n">尚未設定</div><div class="row"><span>已${u.basis==='out'?'請領':'進貨'}金額 ${money(u.used)}</span><a href="#m-budget" style="color:#fff">前往設定 →</a></div>`}
+  if(!u.b){m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算</div><div class="big n">尚未設定</div><div class="row"><span>已${u.basis==='out'?'請領':'進貨'}金額 ${money(u.used)}</span><a href="#m-budget">前往設定 →</a></div>`}
   else{const left=u.amt-u.used;const pct=u.amt?Math.min(100,u.used/u.amt*100):100;
-    m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:#F47A45':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
+    m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:var(--o)':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
   const act=active();let pcs=0,val=0,low=0;
   for(const[id,it]of act){const s=S.stock.get(id)||0;pcs+=s;val+=s*(+it.price||0);if(s<=lowAt(it))low++}
   $('#kpis').innerHTML=`<div><b>${num(act.length)}</b><span>上架品項</span></div><div><b>${num(pcs)}</b><span>庫存總件數</span></div><div><b>${money(val)}</b><span>庫存價值</span></div><div class="${low?'warn':''}"><b>${num(low)}</b><span>未申請品項</span></div>`;
@@ -591,7 +591,7 @@ $('#bform').addEventListener('submit',async e=>{e.preventDefault();const f=e.tar
 const VIEWS=['pick','m-budget','m-import','m-count'];const LEGACY={stock:'m-count',ledger:'m-budget',budget:'m-budget',manage:'m-import'};
 function route(){let v=location.hash.slice(1);v=LEGACY[v]||v;if(!VIEWS.includes(v))v='pick';const m=v!=='pick';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.top===(m?'manage':'pick')));
+  document.querySelectorAll('[data-top]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.top===(m?'manage':'pick')));
   document.querySelectorAll('#subnav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
   $('#subnav').classList.toggle('on',m);$('#needlogin').classList.toggle('on',m&&!S.canEdit);S.isManage=m}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('#lowlist details[data-cat]')){d.open?S.lowOpen.add(d.dataset.cat):S.lowOpen.delete(d.dataset.cat)}},true);
