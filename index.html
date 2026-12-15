@@ -283,7 +283,7 @@ function renderPick(){
   const feed=S.txns.filter(t=>t.type==='out').sort(sortTx).slice(0,8);
   $('#feed').innerHTML=feed.length?feed.map(t=>`<li><span><b>${esc(t.person||'—')}</b> 領 ${esc(t.itemName)} × ${num(t.qty)}<br><span class="mute">${esc(t.date)}${t.purpose?'・'+esc(t.purpose):''}</span></span><span class="n">${money(t.amount)}</span></li>`).join(''):'<li class="mute">尚無請領紀錄</li>';
   const lows=act.filter(([id,it])=>(S.stock.get(id)||0)<=lowAt(it)).sort((a,b)=>(S.stock.get(a[0])||0)-(S.stock.get(b[0])||0));
-  $('#lowlist').innerHTML=lows.length?lows.map(([id,it])=>{const s=S.stock.get(id)||0;return `<li><span>${esc(it.name)}<br><span class="mute">警示門檻 ${num(lowAt(it))}</span></span><span class="tag ${s<=0?'zero':'low'}">${s<=0?'缺貨':'剩 '+num(s)}</span></li>`}).join(''):'<li class="mute">目前庫存都充足</li>';
+  $('#lowlist').innerHTML=lows.length?lows.map(([id,it])=>{const s=S.stock.get(id)||0;return `<li><span>${esc(it.name)}</span><span class="tag ${s<=0?'zero':'low'}">${s<=0?'缺貨':'剩 '+num(s)}</span></li>`}).join(''):'<li class="mute">目前庫存都充足</li>';
 }
 
 /* ---------- 庫存 ---------- */
