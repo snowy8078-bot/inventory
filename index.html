@@ -99,6 +99,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
 .feed li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .feed{list-style:none;padding:0;margin:8px 0 0}
+.acc{border-bottom:1px solid var(--line)}.acc summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-weight:700}.acc summary::-webkit-details-marker{display:none}.acc summary .mute{font-weight:400;margin-inline-start:auto}.acc summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px 4px;transition:transform .2s}.acc[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}.acc .feed{margin:0 0 8px;padding-inline-start:12px}.acc .feed li:last-child{border-bottom:0}
 </style>
 <nav><div class="wrap">
   <a href="#pick">請領登記</a><a href="#stock">庫存管理</a><a href="#ledger">收支紀錄</a><a href="#budget">預算設定</a>
@@ -113,7 +114,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
   <div class="grid" id="grid"></div>
   <div class="two">
     <div><h3 style="margin:0">最近請領</h3><ul class="feed" id="feed"></ul></div>
-    <div><h3 style="margin:0">需要補貨</h3><ul class="feed" id="lowlist"></ul></div>
+    <div><h3 style="margin:0">需要補貨</h3><div id="lowlist" style="margin-top:8px"></div></div>
   </div>
 </section>
 
@@ -215,7 +216,7 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const thisMonth=()=>today().slice(0,7);
 const TYPE={out:'請領',in:'進貨',adj:'盤點'};
-const S={scat:'',canEdit:false,items:new Map(),txns:[],budgets:new Map(),stock:new Map(),year:String(new Date().getFullYear()),cat:'',loaded:false,busy:false};
+const S={lowOpen:new Set(),scat:'',canEdit:false,items:new Map(),txns:[],budgets:new Map(),stock:new Map(),year:String(new Date().getFullYear()),cat:'',loaded:false,busy:false};
 let ls={};try{ls=JSON.parse(localStorage.getItem('prg-inv')||'{}')}catch(e){}
 const saveLS=()=>{try{localStorage.setItem('prg-inv',JSON.stringify(ls))}catch(e){}};
 S.canEdit=!!ls.key;
@@ -283,7 +284,9 @@ function renderPick(){
   const feed=S.txns.filter(t=>t.type==='out').sort(sortTx).slice(0,8);
   $('#feed').innerHTML=feed.length?feed.map(t=>`<li><span><b>${esc(t.person||'—')}</b> 領 ${esc(t.itemName)} × ${num(t.qty)}<br><span class="mute">${esc(t.date)}${t.purpose?'・'+esc(t.purpose):''}</span></span><span class="n">${money(t.amount)}</span></li>`).join(''):'<li class="mute">尚無請領紀錄</li>';
   const lows=act.filter(([id,it])=>(S.stock.get(id)||0)<=lowAt(it)).sort((a,b)=>(S.stock.get(a[0])||0)-(S.stock.get(b[0])||0));
-  $('#lowlist').innerHTML=lows.length?lows.map(([id,it])=>{const s=S.stock.get(id)||0;return `<li><span>${esc(it.name)}</span><span class="tag ${s<=0?'zero':'low'}">${s<=0?'缺貨':'剩 '+num(s)}</span></li>`}).join(''):'<li class="mute">目前庫存都充足</li>';
+  const lg=new Map();lows.forEach(e=>{const k=e[1].cat||'未分類';if(!lg.has(k))lg.set(k,[]);lg.get(k).push(e)});
+  const zc=l=>l.filter(([id])=>(S.stock.get(id)||0)<=0).length;
+  $('#lowlist').innerHTML=lows.length?[...lg].sort((a,b)=>zc(b[1])-zc(a[1])||b[1].length-a[1].length||a[0].localeCompare(b[0],'zh-Hant')).map(([k,l])=>`<details class="acc" data-cat="${esc(k)}"${S.lowOpen.has(k)?' open':''}><summary><span>${esc(k)}</span><span class="mute n">${l.length} 項${zc(l)?`・缺貨 ${zc(l)}`:''}</span></summary><ul class="feed">${l.map(([id,it])=>{const s=S.stock.get(id)||0;return `<li><span>${esc(it.name)}</span><span class="tag ${s<=0?'zero':'low'}">${s<=0?'缺貨':'剩 '+num(s)}</span></li>`}).join('')}</ul></details>`).join(''):'<p class="mute">目前庫存都充足</p>';
 }
 
 /* ---------- 庫存 ---------- */
@@ -513,6 +516,7 @@ const VIEWS=['pick','stock','ledger','budget'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'pick';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('#lowlist details[data-cat]')){d.open?S.lowOpen.add(d.dataset.cat):S.lowOpen.delete(d.dataset.cat)}},true);
 function applyView(){const dense=ls.view!=='big';$('#grid').classList.toggle('dense',dense);document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.view==='dense')===dense)))}
 addEventListener('hashchange',route);route();applyView();renderAll();
 load();
