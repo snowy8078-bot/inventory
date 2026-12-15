@@ -69,6 +69,13 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .tools input[type=search]{flex:1 1 220px;width:auto}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chips button{min-height:36px;border-radius:18px;font-size:14px;padding:0 14px}
+.chips button .c{opacity:.6;margin-inline-start:4px;font-size:12px}
+.cnttop{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0 6px;display:grid;gap:8px}
+.cnttop .chips{margin:0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.cnttop .chips button{flex:none}
+.cntbox{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.cntbox tr.chg td{background:#fff6d6}
+@media(max-width:600px){.cntbox{max-height:58vh}#scats{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#scats button{flex:none}}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .card{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);text-align:start;padding:0;min-height:0;cursor:pointer}
@@ -114,6 +121,8 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
     <button id="bTpl">下載上傳範本</button>
     <label style="display:flex;gap:8px;align-items:center;font-size:14px;width:auto"><input type="checkbox" id="arch" style="width:20px;min-height:20px"> 顯示已下架</label>
   </div>
+  <div class="tools"><input type="search" id="sq" placeholder="搜尋品名或料號…" aria-label="搜尋庫存品項"></div>
+  <div class="chips" id="scats"></div>
   <div class="scroll"><table class="stack" id="stab"><thead><tr><th>品名</th><th>分類</th><th>上架月份</th><th>單價</th><th>庫存</th><th>庫存價值</th><th></th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -199,7 +208,7 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const thisMonth=()=>today().slice(0,7);
 const TYPE={out:'請領',in:'進貨',adj:'盤點'};
-const S={canEdit:false,items:new Map(),txns:[],budgets:new Map(),stock:new Map(),year:String(new Date().getFullYear()),cat:'',loaded:false,busy:false};
+const S={scat:'',canEdit:false,items:new Map(),txns:[],budgets:new Map(),stock:new Map(),year:String(new Date().getFullYear()),cat:'',loaded:false,busy:false};
 let ls={};try{ls=JSON.parse(localStorage.getItem('prg-inv')||'{}')}catch(e){}
 const saveLS=()=>{try{localStorage.setItem('prg-inv',JSON.stringify(ls))}catch(e){}};
 S.canEdit=!!ls.key;
@@ -275,9 +284,15 @@ function renderStock(){
   $('#stocktools').style.display=S.canEdit?'flex':'none';
   $('#stocknote').textContent=S.canEdit?'新品上架、進貨補貨、盤點調整都在這裡。':'目前為檢視模式：新增品項、補貨與盤點請先按上方「管理者登入」。';
   const showA=$('#arch').checked;
-  const rows=[...S.items.entries()].filter(([,i])=>showA||!i.archived).sort((a,b)=>String(b[1].month||'').localeCompare(String(a[1].month||''))||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
+  const base=[...S.items.entries()].filter(([,i])=>showA||!i.archived);
+  const cc=new Map();base.forEach(([,i])=>{const k=i.cat||'未分類';cc.set(k,(cc.get(k)||0)+1)});
+  const cats=[...cc.keys()].sort((a,b)=>(a==='未分類')-(b==='未分類')||a.localeCompare(b,'zh-Hant'));
+  if(S.scat&&!cc.has(S.scat))S.scat='';
+  $('#scats').innerHTML=cats.length>1?[['',base.length],...cats.map(k=>[k,cc.get(k)])].map(([k,n])=>`<button type="button" data-sc="${esc(k)}" aria-pressed="${k===S.scat}">${k?esc(k):'全部'}<span class="c">${n}</span></button>`).join(''):'';
+  const sq=$('#sq').value.trim().toLowerCase();
+  const rows=base.filter(([,i])=>(!S.scat||(i.cat||'未分類')===S.scat)&&(!sq||String(i.name).toLowerCase().includes(sq)||String(i.code||'').toLowerCase().includes(sq))).sort((a,b)=>String(b[1].month||'').localeCompare(String(a[1].month||''))||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
   $('#stab tbody').innerHTML=rows.length?rows.map(([id,it])=>{const s=S.stock.get(id)||0;const cl=s<=0?'zero':s<=lowAt(it)?'low':'';
-    return `<tr><td><span style="display:flex;gap:10px;align-items:center">${imgTag(it,'ph" style="width:44px;height:44px;aspect-ratio:auto;border-radius:8px;font-size:18px;flex:none')}<span><b>${esc(it.name)}</b>${it.code?` <span class="mute n">${esc(it.code)}</span>`:''}${it.archived?' <span class="mute">（已下架）</span>':''}${it.note?`<br><span class="mute">${esc(it.note)}</span>`:''}</span></span></td><td>${esc(it.cat||'—')}</td><td class="n">${esc(it.month||'—')}</td><td class="n">${money(it.price)}</td><td><span class="tag ${cl} n">${num(s)}</span></td><td class="n">${money(s*(+it.price||0))}</td><td>${S.canEdit?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="x" data-in="${esc(id)}">進貨</button><button class="x" data-cnt="${esc(id)}">盤點</button><button class="x" data-ed="${esc(id)}">編輯</button></span>`:''}</td></tr>`}).join(''):`<tr><td colspan="7" class="mute">${S.loaded?'尚無品項':'載入中…'}</td></tr>`;
+    return `<tr><td><span style="display:flex;gap:10px;align-items:center">${imgTag(it,'ph" style="width:44px;height:44px;aspect-ratio:auto;border-radius:8px;font-size:18px;flex:none')}<span><b>${esc(it.name)}</b>${it.code?` <span class="mute n">${esc(it.code)}</span>`:''}${it.archived?' <span class="mute">（已下架）</span>':''}${it.note?`<br><span class="mute">${esc(it.note)}</span>`:''}</span></span></td><td>${esc(it.cat||'—')}</td><td class="n">${esc(it.month||'—')}</td><td class="n">${money(it.price)}</td><td><span class="tag ${cl} n">${num(s)}</span></td><td class="n">${money(s*(+it.price||0))}</td><td>${S.canEdit?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="x" data-in="${esc(id)}">進貨</button><button class="x" data-cnt="${esc(id)}">盤點</button><button class="x" data-ed="${esc(id)}">編輯</button></span>`:''}</td></tr>`}).join(''):`<tr><td colspan="7" class="mute">${!S.loaded?'載入中…':base.length?'找不到符合的品項':'尚無品項'}</td></tr>`;
 }
 
 /* ---------- 紀錄 ---------- */
@@ -383,20 +398,33 @@ function openDel(id){const t=S.txns.find(x=>x.id===id);if(!t)return;openDlg('刪
 
 function openCountAll(){
   const all=[...S.items.entries()].sort((a,b)=>String(a[1].cat||'').localeCompare(String(b[1].cat||''),'zh-Hant')||String(a[1].name).localeCompare(String(b[1].name),'zh-Hant'));
-  const row=([id,it])=>{const s=S.stock.get(id)||0;return `<tr><td>${esc(it.name)}${it.code?`<br><span class="mute n">${esc(it.code)}</span>`:''}</td><td class="n" style="text-align:end;color:var(--mute)">${num(s)}</td><td style="width:7.5em"><input type="number" min="0" step="1" inputmode="numeric" class="n" data-cid="${esc(id)}" data-old="${s}" value="${s}" aria-label="${esc(it.name)} 實際數量"></td></tr>`};
-  const grp=list=>{const m=new Map();list.forEach(e=>{const k=e[1].cat||'未分類';if(!m.has(k))m.set(k,[]);m.get(k).push(e)});return [...m].map(([k,v])=>`<tr><th colspan="3" style="padding-top:16px;color:var(--ink)">${esc(k)}</th></tr>${v.map(row).join('')}`).join('')};
+  const row=([id,it],k)=>{const s=S.stock.get(id)||0;return `<tr data-k="${esc(k||it.cat||'未分類')}" data-s="${esc((String(it.name)+' '+(it.code||'')).toLowerCase())}"><td>${esc(it.name)}${it.code?`<br><span class="mute n">${esc(it.code)}</span>`:''}</td><td class="n" style="text-align:end;color:var(--mute)">${num(s)}</td><td style="width:7.5em"><input type="number" min="0" step="1" inputmode="numeric" class="n" data-cid="${esc(id)}" data-old="${s}" value="${s}" aria-label="${esc(it.name)} 實際數量"></td></tr>`};
+  const grp=list=>{const m=new Map();list.forEach(e=>{const k=e[1].cat||'未分類';if(!m.has(k))m.set(k,[]);m.get(k).push(e)});return [...m].map(([k,v])=>`<tr data-h="${esc(k)}"><th colspan="3" style="padding-top:16px;color:var(--ink)">${esc(k)}</th></tr>${v.map(e=>row(e,k)).join('')}`).join('')};
   const act=all.filter(e=>!e[1].archived),arc=all.filter(e=>e[1].archived);
   if(!all.length){toast('還沒有品項，請先新增或批次上傳');return}
+  const kc=new Map();act.forEach(e=>{const k=e[1].cat||'未分類';kc.set(k,(kc.get(k)||0)+1)});
+  const kcats=[...kc.keys()].sort((a,b)=>(a==='未分類')-(b==='未分類')||a.localeCompare(b,'zh-Hant'));
+  const chips=[['','全部',act.length],...kcats.map(k=>[k,k,kc.get(k)]),...(arc.length?[['已下架品項','已下架',arc.length]]:[]),['__chg','已修改','']].map(([v,l,n])=>`<button type="button" data-kc="${esc(v)}" aria-pressed="${v===''}">${esc(l)}<span class="c">${n}</span></button>`).join('');
   openDlg('一次盤點全部',`<p style="margin:0;font-size:15px">在「實際數量」填現在手上有幾件，只有改過的品項會記一筆盤點調整。</p>
-  <div style="max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 10px"><table><thead><tr><th>品項</th><th style="text-align:end">系統庫存</th><th>實際數量</th></tr></thead><tbody>${grp(act)}
-  ${arc.length?`<tr><th colspan="3" style="padding-top:18px;color:var(--ink)">已下架品項<br><span class="mute" style="font-weight:400">填大於 0 會自動重新上架</span></th></tr>${arc.map(row).join('')}`:''}</tbody></table></div>
+  <div class="cntbox"><div class="cnttop"><input type="search" id="kq" placeholder="搜尋品名或料號…" aria-label="搜尋盤點品項" enterkeyhint="search"><div class="chips" id="kcats">${chips}</div></div><table><thead><tr><th>品項</th><th style="text-align:end">系統庫存</th><th>實際數量</th></tr></thead><tbody>${grp(act)}
+  ${arc.length?`<tr data-h="已下架品項"><th colspan="3" style="padding-top:18px;color:var(--ink)">已下架品項<br><span class="mute" style="font-weight:400">填大於 0 會自動重新上架</span></th></tr>${arc.map(e=>row(e,'已下架品項')).join('')}`:''}<tr id="knone" hidden><td colspan="3" class="mute" style="padding:16px 0">找不到符合的品項</td></tr></tbody></table></div>
   <label>盤點說明<input name="note" placeholder="例：2026 年終盤點、首次建檔"></label>
   <p class="mute" style="margin:0" id="cntsum">尚未修改</p>`,async f=>{
     const rows=[...document.querySelectorAll('[data-cid]')].filter(i=>i.value!==''&&+i.value!==+i.dataset.old).map(i=>({itemId:i.dataset.cid,real:Math.max(0,Math.floor(+i.value))}));
     if(!rows.length){toast('沒有修改任何數量');return}
     const msg=await post('adjBatch',{rows,note:String(f.get('note')).trim()});toast(msg||'盤點完成')},'儲存盤點');
   $('#dlg').classList.add('wide');
-  $('#dform').addEventListener('input',()=>{const cs=$('#cntsum');if(!cs)return;const ch=[...document.querySelectorAll('[data-cid]')].filter(i=>i.value!==''&&+i.value!==+i.dataset.old);cs.textContent=ch.length?`已修改 ${ch.length} 項`:'尚未修改'});
+  let kcat='';
+  const kfilter=()=>{const q=($('#kq')?.value||'').trim().toLowerCase();const box=$('.cntbox');if(!box)return;let any=0;const vis=new Map();
+    box.querySelectorAll('tr[data-k]').forEach(tr=>{const inp=tr.querySelector('[data-cid]');const chg=inp.value!==''&&+inp.value!==+inp.dataset.old;tr.classList.toggle('chg',chg);
+      const ok=(kcat===''?tr.dataset.k!=='已下架品項':kcat==='__chg'?chg:tr.dataset.k===kcat)&&(!q||tr.dataset.s.includes(q));tr.hidden=!ok;if(ok){any++;vis.set(tr.dataset.k,1)}});
+    box.querySelectorAll('tr[data-h]').forEach(tr=>tr.hidden=!vis.has(tr.dataset.h));$('#knone').hidden=!!any};
+  $('#kq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
+  $('#kq').addEventListener('input',e=>{e.stopPropagation();kfilter()});
+  $('#kcats').addEventListener('click',e=>{const b=e.target.closest('[data-kc]');if(!b)return;kcat=b.dataset.kc;$('#kcats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('.cntbox').scrollTop=0;kfilter()});
+  kfilter();
+  $('#dform').addEventListener('input',()=>{const cs=$('#cntsum');if(!cs)return;const ch=[...document.querySelectorAll('[data-cid]')].filter(i=>i.value!==''&&+i.value!==+i.dataset.old);cs.textContent=ch.length?`已修改 ${ch.length} 項`:'尚未修改';
+    const cb=$('#kcats [data-kc="__chg"] .c');if(cb)cb.textContent=ch.length||'';document.querySelectorAll('.cntbox tr[data-k]').forEach(tr=>{const i=tr.querySelector('[data-cid]');tr.classList.toggle('chg',i.value!==''&&+i.value!==+i.dataset.old)})});
 }
 
 /* ---------- 批次上傳照片 ---------- */
@@ -464,8 +492,8 @@ $('#bExp').onclick=async()=>{
 
 /* ---------- 事件 ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.pick)openPick(d.pick);else if(d.c!==undefined){S.cat=d.c;renderPick()}else if(d.in)openIn(d.in);else if(d.cnt)openCount(d.cnt);else if(d.ed)openEdit(d.ed);else if(d.del)openDel(d.del)});
-$('#q').oninput=renderPick;$('#arch').onchange=renderStock;['#fm','#ft'].forEach(s=>$(s).onchange=renderLedger);$('#fp').oninput=renderLedger;
+  if(d.pick)openPick(d.pick);else if(d.c!==undefined){S.cat=d.c;renderPick()}else if(d.sc!==undefined){S.scat=d.sc;renderStock()}else if(d.in)openIn(d.in);else if(d.cnt)openCount(d.cnt);else if(d.ed)openEdit(d.ed);else if(d.del)openDel(d.del)});
+$('#q').oninput=renderPick;$('#arch').onchange=renderStock;$('#sq').oninput=renderStock;['#fm','#ft'].forEach(s=>$(s).onchange=renderLedger);$('#fp').oninput=renderLedger;
 $('#year').onchange=e=>{S.year=e.target.value;renderAll()};
 $('#bNew').onclick=openNew;$('#bCntAll').onclick=openCountAll;$('#bPh').onclick=openPhotos;$('#bImp').onclick=openImport;$('#bAdm').onclick=openLogin;
 $('#bRef').onclick=()=>{load();toast('已重新整理')};
