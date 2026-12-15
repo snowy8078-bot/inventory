@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1511);--ink:light-dark(#15201a,#e7eee9);--mute:light-dark(#5a6a60,#9aada0);--line:light-dark(#dde5df,#263429);--card:light-dark(#f3f6f4,#162019);--g:light-dark(#00953a,#2fc46a);--dg:#2c5234;--o:#ff671f;--bad:light-dark(#c4321a,#ff8c6c)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#121613);--ink:light-dark(#241f1c,#ece6dd);--mute:light-dark(#6e665e,#a39b91);--line:light-dark(#ddd6cc,#2b302c);--card:light-dark(#ece7df,#1a201c);--g:light-dark(#15362C,#5f9c84);--dg:#15362C;--o:light-dark(#640711,#c2464f);--y:#B98106;--gr:#908981;--bad:light-dark(#640711,#e0727a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Inter",system-ui,sans-serif;overflow-x:clip}
@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}button.o{background:var(--o);border-color:var(--o);color:#fff;font-weight:700}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .mute{color:var(--mute);font-size:14px}.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--mute);font-weight:500}
@@ -26,22 +26,22 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;
 <body>
 
 <style>
-header{background:var(--dg);color:#fff;border-bottom:4px solid var(--o)}
+header{background:var(--dg);color:#fff;border-bottom:6px solid var(--o)}
 header .wrap{padding-top:26px;padding-bottom:26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
 header h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 6px;font-weight:700}
-header .sub{color:#cfe3d4;margin:0;font-size:15px}
+header .sub{color:#d9d2c6;margin:0;font-size:15px}
 .yr{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
-.yr select{width:auto;background:#ffffff14;color:#fff;border-color:#ffffff40}
+.yr select,.yr button{width:auto;background:#ffffff14;color:#fff;border-color:#ffffff40}
 .yr select option{color:#111}
 .meter .big{font-size:clamp(30px,5vw,48px);font-weight:700;line-height:1.05}
-.meter .lab{color:#cfe3d4;font-size:14px}
+.meter .lab{color:#d9d2c6;font-size:14px}
 .bar{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden;margin:12px 0 8px}
-.bar i{display:block;height:100%;background:var(--o);width:0;transition:width .4s}
-.meter .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:#e6f1e9}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#ffffff2a;border-top:1px solid #ffffff2a}
-.kpis div{background:var(--dg);padding:14px 20px}.kpis b{display:block;font-size:24px;line-height:1.1}.kpis span{font-size:13px;color:#cfe3d4}
-.kpis .warn b{color:#ffb38f}
-#net{display:none;background:#ffe7d9;color:#7a2a07;padding:8px 20px;font-size:14px}
+.bar i{display:block;height:100%;background:var(--y);width:0;transition:width .4s}
+.meter .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:#ece6dd}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gr);border-top:1px solid var(--gr)}
+.kpis div{background:var(--dg);padding:14px 20px}.kpis b{display:block;font-size:24px;line-height:1.1}.kpis span{font-size:13px;color:#d9d2c6}
+.kpis .warn b{color:#e3b04b}
+#net{display:none;background:#f3e3c2;color:#5a3c00;padding:8px 20px;font-size:14px}
 @media(max-width:760px){header .wrap{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header>
@@ -49,7 +49,7 @@ header .sub{color:#cfe3d4;margin:0;font-size:15px}
     <div>
       <h1>公關品庫存與預算</h1>
       <p class="sub">社群組公關品請領登記・庫存自動加減・年度預算記帳</p>
-      <div class="yr"><label for="year" style="font-size:14px;color:#cfe3d4">檢視年度</label><select id="year" class="n"></select><button type="button" id="bAdm" style="background:#ffffff14;color:#fff;border-color:#ffffff40">管理者登入</button><button type="button" id="bRef" style="background:#ffffff14;color:#fff;border-color:#ffffff40" aria-label="重新整理">↻ 重新整理</button></div>
+      <div class="yr"><label for="year" style="font-size:14px;color:#d9d2c6">檢視年度</label><select id="year" class="n"></select><button type="button" id="bAdm">管理者登入</button><button type="button" id="bRef" aria-label="重新整理">↻ 重新整理</button></div>
     </div>
     <div class="meter" id="meter"><div class="lab">年度預算</div><div class="big n">—</div></div>
   </div>
@@ -61,7 +61,7 @@ header .sub{color:#cfe3d4;margin:0;font-size:15px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto}
 nav a{flex:none;padding:14px 16px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;min-height:44px}
-nav a[aria-current]{color:var(--ink);border-color:var(--g)}
+nav a[aria-current]{color:var(--ink);border-color:var(--o)}
 main{padding:24px 0 60px}
 section[data-v]{display:none}section[data-v].on{display:block}
 h2{font-size:24px;line-height:1.2;margin:0 0 4px}
@@ -73,17 +73,17 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .card{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);text-align:start;padding:0;min-height:0;cursor:pointer}
 .card:disabled{cursor:not-allowed;opacity:.55}
-.ph{aspect-ratio:4/3;background:var(--dg);display:grid;place-items:center;color:#fff;font-size:42px;font-weight:700;overflow:hidden}
-.ph img{width:100%;height:100%;object-fit:cover}
+.ph{aspect-ratio:4/3;background:var(--gr);display:grid;place-items:center;color:#fff;font-size:42px;font-weight:700;overflow:hidden}
+.ph:has(img){background:#fff}.ph img{width:100%;height:100%;object-fit:contain;padding:8px}
 .card .b{padding:12px 14px 14px;display:grid;gap:4px}
 .card .nm{font-weight:700;line-height:1.3}
 .card .ft{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}
-.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:13px;background:light-dark(#e3f3e8,#1d3424);color:var(--g);font-weight:500}
-.tag.low{background:light-dark(#fde6dc,#3a1e14);color:var(--bad)}.tag.zero{background:var(--bad);color:#fff}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:13px;background:light-dark(#dfe7e2,#1e2d26);color:var(--g);font-weight:500}
+.tag.low{background:light-dark(#f4e6c4,#3a2d0c);color:light-dark(#7a5400,#e3b04b)}.tag.zero{background:var(--o);color:#fff}
 .empty{padding:40px 20px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
-.feed li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .feed{list-style:none;padding:0;margin:8px 0 0}
 </style>
 <nav><div class="wrap">
@@ -110,6 +110,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
     <button class="pri" id="bNew">＋ 新增品項</button>
     <button id="bCntAll" class="o">一次盤點全部</button>
     <button id="bImp">批次上傳 Excel／CSV</button>
+    <button id="bPh">批次上傳照片</button>
     <button id="bTpl">下載上傳範本</button>
     <label style="display:flex;gap:8px;align-items:center;font-size:14px;width:auto"><input type="checkbox" id="arch" style="width:20px;min-height:20px"> 顯示已下架</label>
   </div>
@@ -118,17 +119,17 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 
 <style>
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 24px}
-.sum div{border-top:3px solid var(--line);padding-top:8px}.sum div.hot{border-color:var(--o)}
+.sum div{border-top:3px solid var(--gr);padding-top:8px}.sum div.hot{border-color:var(--o)}
 .sum b{display:block;font-size:26px;line-height:1.15}.sum span{font-size:13px;color:var(--mute)}
 .mrows{display:grid;gap:6px;margin-top:10px}
 .mr{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
 .mr .t{display:grid;gap:3px}.mr .t i{display:block;height:9px;border-radius:5px;min-width:2px}
-.mr .t i.o{background:var(--o)}.mr .t i.g{background:var(--g);opacity:.55}
+.mr .t i.o{background:var(--o)}.mr .t i.g{background:var(--y)}
 .mr .v{text-align:end}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 .tt{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff}
-.tt.out{background:var(--o)}.tt.in{background:var(--g)}.tt.adj{background:var(--mute)}
+.tt.out{background:var(--o)}.tt.in{background:var(--g)}.tt.adj{background:var(--gr)}
 .x{min-height:36px;padding:0 10px;font-size:13px}
 @media(max-width:600px){.sum{grid-template-columns:1fr}}
 </style>
@@ -143,7 +144,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
   </div>
   <div class="sum n" id="lsum"></div>
   <div class="two" style="margin-top:0">
-    <div><h3 style="margin:0">每月金額</h3><div class="legend"><span><i style="background:var(--o)"></i>請領</span><span><i style="background:var(--g);opacity:.55"></i>進貨</span></div><div class="mrows n" id="months"></div></div>
+    <div><h3 style="margin:0">每月金額</h3><div class="legend"><span><i style="background:var(--o)"></i>請領</span><span><i style="background:var(--y)"></i>進貨</span></div><div class="mrows n" id="months"></div></div>
     <div><h3 style="margin:0">同仁請領金額</h3><div class="mrows n" id="people"></div></div>
   </div>
   <div class="scroll" style="margin-top:28px"><table class="stack" id="ltab"><thead><tr><th>日期</th><th>類型</th><th>品名</th><th>數量</th><th>單價</th><th>金額</th><th>人員</th><th>用途／備註</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -243,7 +244,7 @@ function renderHead(){
   const u=usage(S.year);const m=$('#meter');
   if(!u.b){m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算</div><div class="big n">尚未設定</div><div class="row"><span>已${u.basis==='out'?'請領':'進貨'}金額 ${money(u.used)}</span><a href="#budget" style="color:#fff">前往設定 →</a></div>`}
   else{const left=u.amt-u.used;const pct=u.amt?Math.min(100,u.used/u.amt*100):100;
-    m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:#ffb38f':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
+    m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:#e3b04b':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
   const act=active();let pcs=0,val=0,low=0;
   for(const[id,it]of act){const s=S.stock.get(id)||0;pcs+=s;val+=s*(+it.price||0);if(s<=lowAt(it))low++}
   $('#kpis').innerHTML=`<div><b>${num(act.length)}</b><span>上架品項</span></div><div><b>${num(pcs)}</b><span>庫存總件數</span></div><div><b>${money(val)}</b><span>庫存價值</span></div><div class="${low?'warn':''}"><b>${num(low)}</b><span>低庫存／缺貨品項</span></div>`;
@@ -398,86 +399,50 @@ function openCountAll(){
   $('#dform').addEventListener('input',()=>{const cs=$('#cntsum');if(!cs)return;const ch=[...document.querySelectorAll('[data-cid]')].filter(i=>i.value!==''&&+i.value!==+i.dataset.old);cs.textContent=ch.length?`已修改 ${ch.length} 項`:'尚未修改'});
 }
 
+/* ---------- 批次上傳照片 ---------- */
+let photoQ=[];
+function openPhotos(){
+  openDlg('批次上傳照片',`<p style="margin:0;font-size:15px">一次選取多張照片，<b>檔名請用料號</b>（例如 <span class="n">5401859.jpg</span>），系統會自動對應到品項。已有照片的品項會被替換。</p>
+  <label>選擇照片（可多選）<input type="file" id="phf" accept="image/*" multiple></label>
+  <div id="phv"></div>`,async()=>{
+    const list=photoQ.filter(p=>p.id);if(!list.length)throw '沒有可以對應的照片';
+    let ok=0;const fail=[];
+    for(const p of list){
+      $('#dok').textContent=`上傳中 ${ok+fail.length+1}/${list.length}`;
+      try{await post('setPhoto',{itemId:p.id,photo:await photoData(p.file)});ok++}catch(e){fail.push(p.file.name)}
+    }
+    photoQ=[];
+    if(fail.length){toast(`完成 ${ok} 張，${fail.length} 張失敗`);throw '上傳失敗：'+fail.join('、')}
+    toast(`已上傳 ${ok} 張照片`)},'開始上傳');
+  photoQ=[];
+  $('#phf').onchange=e=>{
+    const byCode=new Map([...S.items].filter(([,i])=>i.code).map(([id,i])=>[String(i.code),id]));
+    photoQ=[...e.target.files].map(f=>{const m=f.name.match(/\d{7}/);const id=m?byCode.get(m[0]):'';return{file:f,code:m?m[0]:'',id}});
+    const hit=photoQ.filter(p=>p.id),miss=photoQ.filter(p=>!p.id);
+    $('#phv').innerHTML=`<p style="margin:0">可對應 <b class="n">${hit.length}</b> 張${miss.length?`，<span style="color:var(--bad)">無法對應 ${miss.length} 張</span>`:''}</p>${miss.length?`<p class="mute" style="margin:4px 0 0">${miss.map(p=>esc(p.file.name)).join('、')}</p>`:''}<p class="mute" style="margin:4px 0 0">一張約 2～4 秒，請等全部上傳完再關閉視窗。</p>`;
+  };
+}
+
 /* ---------- 批次上傳 ---------- */
 function loadX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window.XLSX);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res(window.XLSX);s.onerror=()=>rej('無法載入 Excel 解析程式，請稍後再試');document.head.appendChild(s)})}
 function normMonth(v){if(v===''||v==null)return thisMonth();if(typeof v==='number'&&v>20000){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)}
   const m=String(v).match(/(\d{4})\D*(\d{1,2})/);return m?m[1]+'-'+pad(m[2]):thisMonth()}
 const pick=(r,keys)=>{for(const k of Object.keys(r)){const kk=k.replace(/\s/g,'').toLowerCase();if(keys.some(x=>kk.includes(x)))return r[k]}return ''};
-function loadZip(){return new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>rej('無法載入圖片解析程式');document.head.appendChild(s)})}
-/* 讀出 xlsx 第一個工作表裡的圖片，回傳 Map(列號0起算 → Blob)；支援「浮動圖片」與 Excel 365「放在儲存格內」兩種 */
-async function xlsxImages(buf){
-  const out=new Map();
-  try{
-    const JSZip=await loadZip();const z=await JSZip.loadAsync(buf);
-    const P=new DOMParser();const xml=async f=>{const e=z.file(f);return e?P.parseFromString(await e.async('text'),'application/xml'):null};
-    const all=(d,tag)=>d?[...d.getElementsByTagName('*')].filter(e=>e.localName===tag):[];
-    const rid=e=>e.getAttribute('r:id')||e.getAttribute('r:embed')||[...e.attributes].find(a=>/}?(id|embed)$/.test(a.name)&&a.name.includes(':'))?.value;
-    const rels=async f=>{const m=new Map();all(await xml(f),'Relationship').forEach(r=>m.set(r.getAttribute('Id'),r.getAttribute('Target')));return m};
-    const join=(base,t)=>{if(t.startsWith('/'))return t.slice(1);const a=base.split('/');a.pop();for(const x of t.split('/')){if(x==='..')a.pop();else if(x!=='.')a.push(x)}return a.join('/')};
-    const mime=f=>/\.png$/i.test(f)?'image/png':/\.gif$/i.test(f)?'image/gif':/\.(bmp)$/i.test(f)?'image/bmp':'image/jpeg';
-    const blob=async f=>{const e=z.file(f);if(!e||/\.(emf|wmf)$/i.test(f))return null;return new Blob([await e.async('uint8array')],{type:mime(f)})};
-    // 第一個工作表路徑
-    const wbRels=await rels('xl/_rels/workbook.xml.rels');const firstSheet=all(await xml('xl/workbook.xml'),'sheet')[0];
-    const sheetPath=firstSheet?join('xl/workbook.xml',wbRels.get(rid(firstSheet))||'worksheets/sheet1.xml'):'xl/worksheets/sheet1.xml';
-    const sheetDoc=await xml(sheetPath);if(!sheetDoc)return out;
-    const sRelsPath=sheetPath.replace(/([^/]+)$/,'_rels/$1.rels');const sRels=await rels(sRelsPath);
-    // A. 浮動圖片（插入 → 圖片）
-    for(const dr of all(sheetDoc,'drawing')){
-      const dPath=join(sheetPath,sRels.get(rid(dr))||'');const dDoc=await xml(dPath);if(!dDoc)continue;
-      const dRels=await rels(dPath.replace(/([^/]+)$/,'_rels/$1.rels'));
-      for(const an of [...all(dDoc,'twoCellAnchor'),...all(dDoc,'oneCellAnchor'),...all(dDoc,'absoluteAnchor')]){
-        const bl=all(an,'blip')[0];if(!bl)continue;
-        const from=all(an,'from')[0];if(!from)continue;
-        const rowEl=all(from,'row')[0];let row=rowEl?+rowEl.textContent:NaN;
-        const offEl=all(from,'rowOff')[0];if(offEl&&+offEl.textContent>120000)row+=0; // 圖片從該列開始
-        const to=all(an,'to')[0];const toRow=to&&all(to,'row')[0]?+all(to,'row')[0].textContent:row;
-        const target=dRels.get(rid(bl));if(!target||!Number.isFinite(row))continue;
-        const b=await blob(join(dPath,target));if(!b)continue;
-        const key=out.has(row)&&toRow>row?toRow:row;if(!out.has(key))out.set(key,b);
-      }
-    }
-    // B. Excel 365「放在儲存格內」的圖片（儲存格有 vm 屬性）
-    const rvRel=await xml('xl/richData/richValueRel.xml');
-    if(rvRel){
-      const relTargets=await rels('xl/richData/_rels/richValueRel.xml.rels');
-      const relList=all(rvRel,'rel').map(r=>relTargets.get(rid(r)));
-      const rvs=all(await xml('xl/richData/rdrichvalue.xml'),'rv').map(rv=>{const v=all(rv,'v')[0];return v?+v.textContent:NaN});
-      // metadata：valueMetadata 的第 n 個 bk → futureMetadata 的 rvb i
-      const md=await xml('xl/metadata.xml');let vmMap=null;
-      if(md){const fm=all(md,'futureMetadata').find(f=>f.getAttribute('name')==='XLRICHVALUE');const rvb=fm?all(fm,'rvb').map(e=>+e.getAttribute('i')):[];
-        const vmd=all(md,'valueMetadata')[0];if(vmd){vmMap=all(vmd,'bk').map(bk=>{const rc=all(bk,'rc')[0];const v=rc?+rc.getAttribute('v'):0;return rvb.length?rvb[v]:v})}}
-      for(const c of all(sheetDoc,'c')){const vm=c.getAttribute('vm');if(!vm)continue;
-        const m=(c.getAttribute('r')||'').match(/\d+$/);if(!m)continue;const row=+m[0]-1;
-        const rvIdx=vmMap?vmMap[+vm-1]:+vm-1;const relIdx=rvs[rvIdx];const t=relList[relIdx];if(!t)continue;
-        const b=await blob(join('xl/richData/richValueRel.xml',t));if(b&&!out.has(row))out.set(row,b)}
-    }
-  }catch(e){console.warn('讀取 Excel 圖片失敗',e)}
-  return out;
-}
 let pending=[];
 function openImport(){openDlg('批次上傳新品',`
   <p style="margin:0;font-size:15px">上傳 Excel（.xlsx）或 CSV，第一列為欄位名稱：<b>料號、品名、分類、單價、數量、上架月份、備註、下架</b>（品名必填，其他選填）。料號或品名與現有品項相同時，會當作「補貨」加到原品項。</p>
-  <p class="mute" style="margin:0">想一起匯入照片：在 Excel 每一列旁邊貼上該品項的圖片（插入→圖片，或「放在儲存格內」都可以），圖片要放在同一列。新品會自動帶入照片；已有照片的品項不會被覆蓋。</p>
   <label>選擇檔案<input type="file" id="impf" accept=".xlsx,.xls,.csv"></label>
   <div id="impv"></div>`,async()=>{
   if(!pending.length)throw '請先選擇檔案';
-  const rows=pending.slice();
-  const msg=await post('import',{rows:rows.map(({match,photo,thumb,...p})=>p)});pending=[];
-  const withPh=rows.filter(p=>p.photo);let ok=0,fail=0,skip=0;
-  for(let i=0;i<withPh.length;i++){const p=withPh[i];net(`上傳照片 ${i+1}／${withPh.length}…`);
-    const ent=[...S.items].find(([,it])=>p.code&&String(it.code)===p.code)||[...S.items].find(([,it])=>String(it.name).trim()===p.name&&!it.archived)||[...S.items].find(([,it])=>String(it.name).trim()===p.name);
-    if(!ent){fail++;continue}const [id,it]=ent;if(it.img){skip++;continue}
-    try{await post('editItem',{id,item:{name:it.name,code:it.code||'',cat:it.cat||'',month:it.month||'',price:+it.price||0,lowAt:lowAt(it),note:it.note||'',archived:!!it.archived},photo:await photoData(p.photo)});ok++}catch(e){console.warn(e);fail++}}
-  net('');rows.forEach(p=>p.thumb&&URL.revokeObjectURL(p.thumb));
-  toast((msg||'匯入完成')+(withPh.length?`・照片 ${ok} 張${skip?`（${skip} 項已有照片未覆蓋）`:''}${fail?`・${fail} 張失敗`:''}`:''))},'確認匯入');
+  const msg=await post('import',{rows:pending.map(({match,...p})=>p)});pending=[];toast(msg||'匯入完成')},'確認匯入');
   pending=[];
   $('#impf').onchange=async e=>{const file=e.target.files[0];const v=$('#impv');if(!file)return;v.textContent='讀取中…';
-    try{const X=await loadX();const buf=await file.arrayBuffer();const wb=X.read(buf,{codepage:65001});const ws=wb.Sheets[wb.SheetNames[0]];const raw=X.utils.sheet_to_json(ws,{defval:''});const imgs=/\.xlsx$/i.test(file.name)?await xlsxImages(buf):new Map();
+    try{const X=await loadX();const wb=X.read(await file.arrayBuffer(),{codepage:65001});const ws=wb.Sheets[wb.SheetNames[0]];const raw=X.utils.sheet_to_json(ws,{defval:''});
       const byName=new Map([...S.items].filter(([,i])=>!i.archived).map(([id,i])=>[String(i.name).trim(),id]));const byCode=new Map([...S.items].filter(([,i])=>i.code).map(([id,i])=>[String(i.code),id]));
-      pending=raw.map(r=>({photo:imgs.get(r.__rowNum__)||null,code:String(pick(r,['料號','itemcode','code'])).trim(),archived:/^(是|y|yes|true|1|v)$/i.test(String(pick(r,['下架'])).trim()),name:String(pick(r,['品名','名稱','name','品項'])).trim(),cat:String(pick(r,['分類','類別','category'])).trim(),price:+String(pick(r,['單價','價格','price','金額'])).replace(/[^\d.]/g,'')||0,qty:Math.max(0,Math.floor(+String(pick(r,['數量','qty','庫存','進貨'])).replace(/[^\d.-]/g,'')||0)),month:normMonth(pick(r,['月份','上架','month'])),note:String(pick(r,['備註','note','說明'])).trim()})).filter(p=>p.name&&!/^範例/.test(p.name));
+      pending=raw.map(r=>({code:String(pick(r,['料號','itemcode','code'])).trim(),archived:/^(是|y|yes|true|1|v)$/i.test(String(pick(r,['下架'])).trim()),name:String(pick(r,['品名','名稱','name','品項'])).trim(),cat:String(pick(r,['分類','類別','category'])).trim(),price:+String(pick(r,['單價','價格','price','金額'])).replace(/[^\d.]/g,'')||0,qty:Math.max(0,Math.floor(+String(pick(r,['數量','qty','庫存','進貨'])).replace(/[^\d.-]/g,'')||0)),month:normMonth(pick(r,['月份','上架','month'])),note:String(pick(r,['備註','note','說明'])).trim()})).filter(p=>p.name&&!/^範例/.test(p.name));
       pending.forEach(p=>{p.match=(p.code&&byCode.get(p.code))||byName.get(p.name)||'';if(p.match&&!p.price)p.price=+S.items.get(p.match).price||0});
       if(!pending.length){v.innerHTML='<p class="err">找不到「品名」欄位或資料是空的，請對照範本欄位。</p>';return}
-      v.innerHTML=`<div class="scroll" style="max-height:40vh;overflow:auto"><table><thead><tr><th>照片</th><th>狀態</th><th>料號</th><th>品名</th><th>單價</th><th>數量</th><th>月份</th></tr></thead><tbody>${pending.map(p=>{if(p.photo&&!p.thumb)p.thumb=URL.createObjectURL(p.photo);return p}).map(p=>`<tr><td>${p.thumb?`<img src="${p.thumb}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:6px;display:block">`:'<span class="mute">—</span>'}</td><td><span class="tag ${p.match?'low':''}">${p.match?'補貨':p.archived?'新品・下架':'新品'}</span></td><td class="n">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="n">${money(p.price)}</td><td class="n">${num(p.qty)}</td><td class="n">${esc(p.month)}</td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin:6px 0 0">共 ${pending.length} 筆${pending.some(p=>p.photo)?`（${pending.filter(p=>p.photo).length} 筆有照片）`:''}，總金額 ${money(pending.reduce((s,p)=>s+p.qty*p.price,0))}</p>`;
+      v.innerHTML=`<div class="scroll" style="max-height:40vh;overflow:auto"><table><thead><tr><th>狀態</th><th>料號</th><th>品名</th><th>單價</th><th>數量</th><th>月份</th></tr></thead><tbody>${pending.map(p=>`<tr><td><span class="tag ${p.match?'low':''}">${p.match?'補貨':p.archived?'新品・下架':'新品'}</span></td><td class="n">${esc(p.code)}</td><td>${esc(p.name)}</td><td class="n">${money(p.price)}</td><td class="n">${num(p.qty)}</td><td class="n">${esc(p.month)}</td></tr>`).join('')}</tbody></table></div><p class="mute" style="margin:6px 0 0">共 ${pending.length} 筆，總金額 ${money(pending.reduce((s,p)=>s+p.qty*p.price,0))}</p>`;
     }catch(err){v.innerHTML=`<p class="err">${esc(errMsg(err))}</p>`}};
 }
 
@@ -500,7 +465,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.pick)openPick(d.pick);else if(d.c!==undefined){S.cat=d.c;renderPick()}else if(d.in)openIn(d.in);else if(d.cnt)openCount(d.cnt);else if(d.ed)openEdit(d.ed);else if(d.del)openDel(d.del)});
 $('#q').oninput=renderPick;$('#arch').onchange=renderStock;['#fm','#ft'].forEach(s=>$(s).onchange=renderLedger);$('#fp').oninput=renderLedger;
 $('#year').onchange=e=>{S.year=e.target.value;renderAll()};
-$('#bNew').onclick=openNew;$('#bCntAll').onclick=openCountAll;$('#bImp').onclick=openImport;$('#bAdm').onclick=openLogin;
+$('#bNew').onclick=openNew;$('#bCntAll').onclick=openCountAll;$('#bPh').onclick=openPhotos;$('#bImp').onclick=openImport;$('#bAdm').onclick=openLogin;
 $('#bRef').onclick=()=>{load();toast('已重新整理')};
 $('#bform').addEventListener('submit',async e=>{e.preventDefault();const f=e.target;const y=String(Math.floor(+f.year.value));const amt=+f.amount.value;
   if(!/^\d{4}$/.test(y)||!(amt>=0))return toast('請確認年度與金額');
