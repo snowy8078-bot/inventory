@@ -7,14 +7,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f3ee,#121613);--ink:light-dark(#241f1c,#ece6dd);--mute:light-dark(#6e665e,#a39b91);--line:light-dark(#ddd6cc,#2b302c);--card:light-dark(#ece7df,#1a201c);--g:light-dark(#15362C,#5f9c84);--dg:#15362C;--o:light-dark(#640711,#c2464f);--y:#B98106;--gr:#908981;--bad:light-dark(#640711,#e0727a)}
+:root{color-scheme:light dark;--bg:light-dark(#EFE4D6,#0f1726);--ink:light-dark(#1b2638,#f1e9de);--mute:light-dark(#6b6861,#a9b3c2);--line:light-dark(#e0d2bf,#2a3854);--card:light-dark(#faf4ec,#18233a);--g:light-dark(#173B67,#7fb0e6);--dg:#173B67;--o:#F47A45;--y:#F47A45;--gr:#A9E3DD;--bad:light-dark(#c4501d,#F47A45)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Inter",system-ui,sans-serif;overflow-x:clip}
 .n{font-family:Inter,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}button.o{background:var(--o);border-color:var(--o);color:#fff;font-weight:700}
+button.pri{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}button.o{background:var(--o);border-color:var(--o);color:#173B67;font-weight:700}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 input,select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .mute{color:var(--mute);font-size:14px}.scroll{overflow-x:auto}
@@ -29,19 +29,19 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:start;
 header{background:var(--dg);color:#fff;border-bottom:6px solid var(--o)}
 header .wrap{padding-top:26px;padding-bottom:26px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
 header h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;margin:0 0 6px;font-weight:700}
-header .sub{color:#d9d2c6;margin:0;font-size:15px}
+header .sub{color:#cddbea;margin:0;font-size:15px}
 .yr{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
 .yr select,.yr button{width:auto;background:#ffffff14;color:#fff;border-color:#ffffff40}
 .yr select option{color:#111}
 .meter .big{font-size:clamp(30px,5vw,48px);font-weight:700;line-height:1.05}
-.meter .lab{color:#d9d2c6;font-size:14px}
+.meter .lab{color:#cddbea;font-size:14px}
 .bar{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden;margin:12px 0 8px}
 .bar i{display:block;height:100%;background:var(--y);width:0;transition:width .4s}
-.meter .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:#ece6dd}
+.meter .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:#fff}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--gr);border-top:1px solid var(--gr)}
-.kpis div{background:var(--dg);padding:14px 20px}.kpis b{display:block;font-size:24px;line-height:1.1}.kpis span{font-size:13px;color:#d9d2c6}
-.kpis .warn b{color:#e3b04b}
-#net{display:none;background:#f3e3c2;color:#5a3c00;padding:8px 20px;font-size:14px}
+.kpis div{background:var(--dg);padding:14px 20px}.kpis b{display:block;font-size:24px;line-height:1.1}.kpis span{font-size:13px;color:#cddbea}
+.kpis .warn b{color:#F47A45}
+#net{display:none;background:#A9E3DD;color:#173B67;padding:8px 20px;font-size:14px}
 @media(max-width:760px){header .wrap{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header>
@@ -49,7 +49,7 @@ header .sub{color:#d9d2c6;margin:0;font-size:15px}
     <div>
       <h1>公關品庫存與預算</h1>
       <p class="sub">社群組公關品請領登記・庫存自動加減・年度預算記帳</p>
-      <div class="yr"><label for="year" style="font-size:14px;color:#d9d2c6">檢視年度</label><select id="year" class="n"></select><button type="button" id="bAdm">管理者登入</button><button type="button" id="bRef" aria-label="重新整理">↻ 重新整理</button></div>
+      <div class="yr"><label for="year" style="font-size:14px;color:#cddbea">檢視年度</label><select id="year" class="n"></select><button type="button" id="bAdm">管理者登入</button><button type="button" id="bRef" aria-label="重新整理">↻ 重新整理</button></div>
     </div>
     <div class="meter" id="meter"><div class="lab">年度預算</div><div class="big n">—</div></div>
   </div>
@@ -73,13 +73,13 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
 .card{background:var(--card);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);text-align:start;padding:0;min-height:0;cursor:pointer}
 .card:disabled{cursor:not-allowed;opacity:.55}
-.ph{aspect-ratio:4/3;background:var(--gr);display:grid;place-items:center;color:#fff;font-size:42px;font-weight:700;overflow:hidden}
+.ph{aspect-ratio:4/3;background:var(--gr);display:grid;place-items:center;color:#173B67;font-size:42px;font-weight:700;overflow:hidden}
 .ph:has(img){background:#fff}.ph img{width:100%;height:100%;object-fit:contain;padding:8px}
 .card .b{padding:12px 14px 14px;display:grid;gap:4px}
 .card .nm{font-weight:700;line-height:1.3}
 .card .ft{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:14px}
-.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:13px;background:light-dark(#dfe7e2,#1e2d26);color:var(--g);font-weight:500}
-.tag.low{background:light-dark(#f4e6c4,#3a2d0c);color:light-dark(#7a5400,#e3b04b)}.tag.zero{background:var(--o);color:#fff}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:13px;background:#A9E3DD;color:#173B67;font-weight:500}
+.tag.low{background:#fcd5c2;color:#8f3510}.tag.zero{background:var(--o);color:#173B67}
 .empty{padding:40px 20px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
@@ -124,12 +124,12 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
 .mrows{display:grid;gap:6px;margin-top:10px}
 .mr{display:grid;grid-template-columns:3.2em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
 .mr .t{display:grid;gap:3px}.mr .t i{display:block;height:9px;border-radius:5px;min-width:2px}
-.mr .t i.o{background:var(--o)}.mr .t i.g{background:var(--y)}
+.mr .t i.o{background:var(--o)}.mr .t i.g{background:#A9E3DD}
 .mr .v{text-align:end}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
 .tt{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff}
-.tt.out{background:var(--o)}.tt.in{background:var(--g)}.tt.adj{background:var(--gr)}
+.tt.out{background:var(--o);color:#173B67}.tt.in{background:#173B67;color:#fff}.tt.adj{background:#A9E3DD;color:#173B67}
 .x{min-height:36px;padding:0 10px;font-size:13px}
 @media(max-width:600px){.sum{grid-template-columns:1fr}}
 </style>
@@ -144,7 +144,7 @@ h2{font-size:24px;line-height:1.2;margin:0 0 4px}
   </div>
   <div class="sum n" id="lsum"></div>
   <div class="two" style="margin-top:0">
-    <div><h3 style="margin:0">每月金額</h3><div class="legend"><span><i style="background:var(--o)"></i>請領</span><span><i style="background:var(--y)"></i>進貨</span></div><div class="mrows n" id="months"></div></div>
+    <div><h3 style="margin:0">每月金額</h3><div class="legend"><span><i style="background:var(--o)"></i>請領</span><span><i style="background:#A9E3DD"></i>進貨</span></div><div class="mrows n" id="months"></div></div>
     <div><h3 style="margin:0">同仁請領金額</h3><div class="mrows n" id="people"></div></div>
   </div>
   <div class="scroll" style="margin-top:28px"><table class="stack" id="ltab"><thead><tr><th>日期</th><th>類型</th><th>品名</th><th>數量</th><th>單價</th><th>金額</th><th>人員</th><th>用途／備註</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -244,7 +244,7 @@ function renderHead(){
   const u=usage(S.year);const m=$('#meter');
   if(!u.b){m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算</div><div class="big n">尚未設定</div><div class="row"><span>已${u.basis==='out'?'請領':'進貨'}金額 ${money(u.used)}</span><a href="#budget" style="color:#fff">前往設定 →</a></div>`}
   else{const left=u.amt-u.used;const pct=u.amt?Math.min(100,u.used/u.amt*100):100;
-    m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:#e3b04b':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
+    m.innerHTML=`<div class="lab">${esc(S.year)} 年度預算剩餘</div><div class="big n" style="${left<0?'color:#F47A45':''}">${money(left)}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="row n"><span>已使用 ${money(u.used)}（${(u.amt?u.used/u.amt*100:0).toFixed(1)}%）</span><span>預算 ${money(u.amt)}</span></div>`}
   const act=active();let pcs=0,val=0,low=0;
   for(const[id,it]of act){const s=S.stock.get(id)||0;pcs+=s;val+=s*(+it.price||0);if(s<=lowAt(it))low++}
   $('#kpis').innerHTML=`<div><b>${num(act.length)}</b><span>上架品項</span></div><div><b>${num(pcs)}</b><span>庫存總件數</span></div><div><b>${money(val)}</b><span>庫存價值</span></div><div class="${low?'warn':''}"><b>${num(low)}</b><span>低庫存／缺貨品項</span></div>`;
